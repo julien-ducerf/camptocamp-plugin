@@ -25,7 +25,8 @@
 | B-05 | `resolved_location` avec qualité de correspondance | MCP | `first_result` signalé dans la sortie |
 | B-06 | Outil `show_routes` + ressource `ui://camptocamp/explorer` (vues B, C, D) | MCP | repli texte complet ; CSP fermée ; rendu validé sur les surfaces du spike S1 |
 | B-22 | Géométries dans `structuredContent` (point, `has_geom_detail`, points de passage) | MCP | aucun appel ajouté ; jamais de position estimée |
-| B-23 | Explorer cartographique (Leaflet, fond D-C1, CSP `resourceDomains`, Trusted Types en liste blanche) | MCP | scénarios du spike carto ; repli sans carte si l'hôte refuse le domaine |
+| B-23 | Explorer cartographique (Leaflet, fond automatique selon les pays Camptocamp : IGN Plan v2 / swisstopo / OpenTopoMap, CSP `resourceDomains`, Trusted Types en liste blanche, aucun proxy) | MCP | scénarios du spike carto ; repli sans carte si l'hôte refuse le domaine ; résultats toujours accessibles |
+| B-23a | Validation dans les hôtes réels (kit `spikes/host-check`) — **préalable à B-23** | — | grille remplie pour Claude Desktop et ChatGPT, Desktop et mobile |
 | B-24 | Thème « Cime » clair et sombre | MCP | contrastes AA vérifiés ; police système |
 | B-21 | Catalogue de libellés `fr.json`, `Intl` pour dates et nombres (D11) | MCP | aucun libellé en dur dans la vue |
 | B-08 | Adaptateur OpenAI (point d'entrée global, `availableDisplayModes`, groupe de contexte, brouillon de message) | MCP | suppression du module sans régression ailleurs |

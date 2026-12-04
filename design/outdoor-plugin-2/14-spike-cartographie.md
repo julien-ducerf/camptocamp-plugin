@@ -21,6 +21,8 @@ Points d'attention :
 
 ## 2. Fonds topographiques : ce qui est vérifié
 
+> Complété le 04/12/2026 (fin d'après-midi) par [16 — Validation des fonds, du repli et des hôtes réels](16-validation-fonds-et-hotes.md), qui fait foi pour les couches exactes et les attributions.
+
 | Source | Clé | Couverture | Topographique | Conditions lues | Statut |
 |---|---|---|---|---|---|
 | **IGN Géoplateforme** (`data.geopf.fr/wmts`) | aucune dans la doc officielle | France (hypothèse, non lue) | SCAN 25 : oui ; Plan IGN : estompage du relief à confirmer | WMTS **exclu des limites de débit** (cartes.gouv.fr, page du 07/08/2026) ; CGU : licence choisie par le fournisseur, **à défaut Etalab 2.0** | identifiants de couches et licence par couche **non confirmés** (catalogue non lu) |

@@ -19,7 +19,7 @@
 
 ## Itération v2 du 04/12/2026 (UX cartographique, direction « Cime »)
 
-10. **Carte dès la V1 : faisable.** Les coordonnées sont déjà dans les résultats de recherche (0 appel API en plus) ; Leaflet tient dans la CSP fermée (≈ 45 Ko gzip). Reste à choisir le fond (D-C1). Voir [14](14-spike-cartographie.md).
+10. **Carte dès la V1 : faisable.** Les coordonnées sont déjà dans les résultats de recherche (0 appel API en plus) ; Leaflet tient dans la CSP fermée (≈ 45 Ko gzip). Fonds tranchés sous conditions (D-C1) et repli sans tuiles mesuré ; reste le test dans les hôtes réels. Voir [14](14-spike-cartographie.md) et [16](16-validation-fonds-et-hotes.md).
 11. **Navigation progressive** : cartes compactes → Explorer cartographique → fiche, Comparer et Préparer accessibles partout. Voir [15](15-ux-revisee-et-impacts.md), [prototype v2](v2/prototype/index.html), [maquettes](v2/maquettes/), [storyboard v2](parcours/storyboard-v2.html).
 12. **Direction « Cime »** inspirée de TrailPeak, compatible avec les règles d'interface ChatGPT (police système, lime en accent). Voir [design system](v2/design-system-cime.md).
 
@@ -40,6 +40,7 @@
 | 11 | [Aucun appel API identique inutile](11-anti-doublons-api.md) (E2) |
 | 12 | [Convergence avec l'upstream 1.5.0](12-convergence-upstream.md) — lots de reprise, audit des dépendances |
 | 14 | [Spike cartographique](14-spike-cartographie.md) |
+| 16 | [Validation des fonds, du repli et des hôtes réels](16-validation-fonds-et-hotes.md) — kit `spikes/host-check` |
 | 15 | [UX révisée, impacts et arbitrages (v2)](15-ux-revisee-et-impacts.md) — [prototype](v2/prototype/index.html), [maquettes](v2/maquettes/), [design system « Cime »](v2/design-system-cime.md), [storyboard v2](parcours/storyboard-v2.html) |
 | 13 | [Parcours utilisateur détaillé et maquettes](parcours/README.md) — [storyboard](parcours/storyboard.html), [captures](parcours/captures/) |
 | — | [Prototype interactif local](prototype/README.md) et [captures](prototype/screenshots/) |

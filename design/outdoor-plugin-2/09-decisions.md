@@ -31,15 +31,22 @@ Exigences ajoutées le même jour :
 | D6 | Photos et cartographie | **Révisé** : carte étudiée dès la V1 (spike [14](14-spike-cartographie.md)) ; tracés, couches avancées et 3D restent en V2 |
 | — | Direction artistique | **Inspiration TrailPeak**, navigation progressive inspirée de SNCF Connect, sans copie ([15](15-ux-revisee-et-impacts.md), [Cime](v2/design-system-cime.md)) |
 
-## Arbitrages ouverts avant le développement de l'interface
+## Arbitrages D-C et D-A tranchés par Julien le 04/12/2026 (16 h 28)
 
-| # | Question | Recommandation | Détail |
-|---|---|---|---|
-| D-C1 | Fond de carte | IGN (France) + swisstopo (Suisse) + OpenTopoMap ailleurs si ses conditions le permettent ; pas d'OSM standard | [14 §2](14-spike-cartographie.md) |
-| D-C2 | Photos | V1 sans photo (visuel de marque) ; V1.1 une photo par fiche après confirmation de l'attribution | [14 §6](14-spike-cartographie.md) |
-| D-C3 | « Rechercher dans cette zone » | V1.1, bouton explicite, si filtre d'emprise ajouté au fork | [15 §4](15-ux-revisee-et-impacts.md) |
-| D-C4 | Leaflet embarqué dans la vue | valider (BSD-2, ≈ 43 Ko gzip, sans dépendance) | [14 §3](14-spike-cartographie.md) |
-| D-A1 | Identité vs règles d'interface ChatGPT | rester compatible (police système, lime en accent) : un seul design partout | [Cime §1](v2/design-system-cime.md) |
+Orientation UX/UI v2 validée, carte dès la V1 comprise. Toutes les fonctionnalités initiales sont conservées :
+sélection, comparaison, analyse IA et accompagnement à la préparation de sortie.
+
+| # | Décision | Conditions et suites |
+|---|---|---|
+| D-C1 | **Accord conditionnel** : IGN en France, swisstopo en Suisse, OpenTopoMap ailleurs ; fond choisi automatiquement selon la zone, sans sélecteur en V1 ; **aucun proxy de tuiles** ; une carte indisponible n'empêche jamais l'accès aux résultats | Sous réserve des attributions, des conditions propres aux couches et du fair use. V1 = Plan IGN v2 (SCAN 25 exclu tant que non vérifié). Restent : test dans les hôtes réels, licence exacte de Plan IGN v2, contact OpenTopoMap. Voir [16](16-validation-fonds-et-hotes.md) |
+| D-C2 | **Validé** : V1 sans photo, visuels Cime ; V1.1 avec de vraies photos correctement créditées | [14 §6](14-spike-cartographie.md) |
+| D-C3 | **Reporté en V1.1** : « Rechercher dans cette zone » uniquement sur action explicite | un clic = un appel ; filtre d'emprise à ajouter au fork |
+| D-C4 | **Validé** : Leaflet 1.9.4 embarqué dans la vue en V1 | dépendance de la vue uniquement ; Trusted Types en liste blanche |
+| D-A1 | **Validé** : identité Cime (vert forêt, lime), compatible avec les règles des hôtes, thème sombre | [Cime](v2/design-system-cime.md) |
+
+Avant le développement complet : (1) validation technique des fonds et attributions — [16 §1](16-validation-fonds-et-hotes.md) ;
+(2) chargement dans de vrais hôtes — kit prêt, exécution à faire sur la machine de Julien ([16 §4](16-validation-fonds-et-hotes.md)) ;
+(3) frontière et absence de tuiles — mesurés ([16 §2–3](16-validation-fonds-et-hotes.md)) ; (4) ce document et la PR brouillon — à jour.
 
 ---
 

@@ -75,6 +75,8 @@ Provenance et heure de consultation visibles ; « Descriptifs, pas les condition
 
 ## 6. Arbitrages à prendre avant le développement de l'interface
 
+> **Tranché par Julien le 04/12/2026 (16 h 28)** : D-C1 accord conditionnel, D-C2, D-C4 et D-A1 validés, D-C3 en V1.1. Détail dans [09](09-decisions.md) et [16](16-validation-fonds-et-hotes.md).
+
 | # | Question | Recommandation |
 |---|---|---|
 | **D-C1** | Fond de carte | IGN (France) + swisstopo (Suisse) + OpenTopoMap ailleurs si ses conditions le permettent ; OSM standard écarté (Referer absent depuis la vue sandboxée). Prérequis : lire le catalogue IGN et les conditions OpenTopoMap |

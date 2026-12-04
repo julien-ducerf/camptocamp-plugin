@@ -3,8 +3,9 @@
 import L from "leaflet";
 import { ROUTE_POINTS, toLatLng } from "../src/geo-fixtures.mjs";
 
-const TILE_URL = window.__TILE_URL__;          // fourni par l'hôte de test (déclaré dans resourceDomains)
-const ATTRIBUTION = window.__ATTRIBUTION__;
+import { pickBasemap } from "../src/basemap.mjs";
+const SOURCES = window.__SOURCES__;            // { id: { url, attribution, maxZoom } } — domaines déclarés dans resourceDomains
+const DOCS_AREAS = window.__DOCS_AREAS__ ?? []; // régions Camptocamp des documents affichés
 const ROUTES = [
   { id: 1944775, title: "Couloir Ouest", prefix: "Croix des Verdons / Dent de Burgin" },
   { id: 1618656, title: "Couloir S", prefix: "Roc de Burel" },
@@ -18,10 +19,34 @@ const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.classN
 const list = document.getElementById("list");
 const sheet = document.getElementById("sheet");
 const map = L.map("map", { attributionControl: false, zoomControl: true });
-L.tileLayer(TILE_URL, { maxZoom: 16, minZoom: 6 }).addTo(map);
-// Attribution rendue par nos soins (textContent) : le contrôle natif de Leaflet écrit en innerHTML,
-// refusé par notre CSP Trusted Types.
-document.getElementById("attr").textContent = ATTRIBUTION;
+// Fond automatique + repli. Un fond qui échoue (réseau coupé, domaine refusé par l'hôte, hors couverture)
+// est abandonné après ERR_MAX erreurs sans aucune tuile chargée ; on passe au suivant, une seule fois.
+// Sans fond, la carte garde ses repères sur un fond neutre et la liste reste entièrement utilisable.
+const ERR_MAX = 4;
+const chain = pickBasemap(DOCS_AREAS).filter((id) => SOURCES[id]);
+window.__basemapLog = [];
+let layer = null;
+function useSource(i) {
+  if (layer) { map.removeLayer(layer); layer = null; }
+  const id = chain[i];
+  const attr = document.getElementById("attr");
+  if (!id) {
+    document.getElementById("nomap").hidden = false;
+    attr.textContent = "Données © contributeurs Camptocamp";
+    window.__basemap = null; window.__basemapLog.push("none");
+    return;
+  }
+  const src = SOURCES[id];
+  let errors = 0, loaded = 0, given = false;
+  layer = L.tileLayer(src.url, { maxZoom: src.maxZoom, minZoom: 6 });
+  layer.on("tileload", () => { loaded++; });
+  layer.on("tileerror", () => { errors++; if (!given && loaded === 0 && errors >= ERR_MAX) { given = true; useSource(i + 1); } });
+  layer.addTo(map);
+  // Attribution rendue par nos soins (textContent) : le contrôle natif de Leaflet écrit en innerHTML.
+  attr.textContent = src.attribution + " · Données © contributeurs Camptocamp";
+  window.__basemap = id; window.__basemapLog.push(id);
+}
+useSource(0);
 
 const markers = new Map();
 const items = new Map();
