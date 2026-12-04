@@ -1,0 +1,13 @@
+import { build } from "esbuild";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+mkdirSync("dist", { recursive: true });
+const r = await build({ entryPoints: ["view/map.js"], bundle: true, format: "iife", platform: "browser", target: "es2020", minify: true, write: false });
+const js = r.outputFiles[0].text;
+const css = readFileSync("node_modules/leaflet/dist/leaflet.css", "utf8").replace(/url\([^)]*\)/g, "none");
+const tpl = readFileSync("view/index.html", "utf8").replace("/*__LEAFLET_CSS__*/", () => css).replace("<script>/*__BUNDLE__*/</script>", () => `<script>${js.replace(/<\/script/gi, "<\\/script")}</script>`);
+writeFileSync("dist/map.template.html", tpl);
+const size = (s) => ({ bytes: Buffer.byteLength(s), gzip: gzipSync(s).length });
+const m = { leafletJs: size(readFileSync("node_modules/leaflet/dist/leaflet.js", "utf8")), leafletCss: size(css), viewBundle: size(js), html: size(tpl) };
+writeFileSync("dist/sizes.json", JSON.stringify(m, null, 2));
+console.log(JSON.stringify(m));

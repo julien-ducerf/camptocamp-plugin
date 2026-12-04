@@ -1,0 +1,8 @@
+{
+  "name": "spike-carto",
+  "private": true,
+  "type": "module",
+  "description": "Spike cartographique isolé : carte à repères dans une vue MCP Apps (Leaflet, CSP fermée, tuiles déclarées).",
+  "scripts": { "build": "node build.mjs", "test": "node test-carto.mjs" },
+  "devDependencies": { "leaflet": "1.9.4", "esbuild": "^0.25.0", "pngjs": "^7.0.0" }
+}

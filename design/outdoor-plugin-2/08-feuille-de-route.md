@@ -24,6 +24,9 @@
 | B-20 | Cache court + coalescence + URL canonique ; mémo de la vue (E2) | MCP | scénarios du [doc 11 §4](11-anti-doublons-api.md) mesurés par compteur |
 | B-05 | `resolved_location` avec qualité de correspondance | MCP | `first_result` signalé dans la sortie |
 | B-06 | Outil `show_routes` + ressource `ui://camptocamp/explorer` (vues B, C, D) | MCP | repli texte complet ; CSP fermée ; rendu validé sur les surfaces du spike S1 |
+| B-22 | Géométries dans `structuredContent` (point, `has_geom_detail`, points de passage) | MCP | aucun appel ajouté ; jamais de position estimée |
+| B-23 | Explorer cartographique (Leaflet, fond D-C1, CSP `resourceDomains`, Trusted Types en liste blanche) | MCP | scénarios du spike carto ; repli sans carte si l'hôte refuse le domaine |
+| B-24 | Thème « Cime » clair et sombre | MCP | contrastes AA vérifiés ; police système |
 | B-21 | Catalogue de libellés `fr.json`, `Intl` pour dates et nombres (D11) | MCP | aucun libellé en dur dans la vue |
 | B-08 | Adaptateur OpenAI (point d'entrée global, `availableDisplayModes`, groupe de contexte, brouillon de message) | MCP | suppression du module sans régression ailleurs |
 | B-09 | Skill restructuré (`references/`) | plugin | tests de déclenchement ≥ 9/10, 0/5 faux positifs |
@@ -43,8 +46,8 @@
 | ID | Lot | Dépendance |
 |---|---|---|
 | B-07 | Filtres de cotation par système (`rating_system`, `rating_min/max`) **ajoutés** à `search_routes` | S0 |
-| B-15 | Carte (tuiles OSM ou équivalent, attribution) et tracé | D6, licence des tuiles |
-| B-16 | Photos des itinéraires | D6, licence par image |
+| B-15 | Tracés (`geom_detail`), couches avancées, relief 3D | D6 révisé |
+| B-16 | Photos (V1.1 : une par fiche ; V2 : galerie) | D-C2 |
 | B-17 | Explorer des waypoints (refuges, sommets) | — |
 | B-18 | Mentions `@` dans le composeur ChatGPT | extension `openai/mentions` |
 | B-19 | Convergence upstream lot C4 (outils supplémentaires, `lang`) | D1, D11 |

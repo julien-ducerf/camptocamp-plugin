@@ -1,4 +1,4 @@
-# 05 — Design system léger « Topo »
+# 05 — (remplacé par v2/design-system-cime.md) Design system léger « Topo »
 
 > Objectif : lisibilité au soleil comme au refuge, densité utile, cohérence avec l'hôte. Pas d'effet gratuit. Implémenté entièrement en variables CSS ; aucun framework.
 

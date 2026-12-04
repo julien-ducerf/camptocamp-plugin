@@ -21,13 +21,25 @@ Exigences ajoutées le même jour :
 - **E1** — Sécuriser le traitement et le rendu des contenus contributeurs, sans s'en remettre aux délimiteurs → [10](10-securite-contenus-contributeurs.md), démontré dans le spike.
 - **E2** — Pas d'appels identiques inutiles à l'API lors des échanges modèle ↔ UI → [11](11-anti-doublons-api.md), mesuré dans le spike.
 
-## Décisions nouvelles à prendre
+## Décisions techniques du 04/12/2026 (après-midi)
 
-| # | Sujet | Recommandation | Pourquoi maintenant |
+| # | Sujet | Décision de Julien |
+|---|---|---|
+| Z1 | zod 4 | **Validé** : lot isolé, tests de non-régression, contrôle des dépendances |
+| Z2 | Node.js | **≥ 22** pour la V1 et la distribution |
+| Z3 | Cache | **Validé pour expérimentation** : recherche 5 min, fiches 15 min, LRU 200, coalescence, erreurs jamais en cache ; calibration sur API réelle |
+| D6 | Photos et cartographie | **Révisé** : carte étudiée dès la V1 (spike [14](14-spike-cartographie.md)) ; tracés, couches avancées et 3D restent en V2 |
+| — | Direction artistique | **Inspiration TrailPeak**, navigation progressive inspirée de SNCF Connect, sans copie ([15](15-ux-revisee-et-impacts.md), [Cime](v2/design-system-cime.md)) |
+
+## Arbitrages ouverts avant le développement de l'interface
+
+| # | Question | Recommandation | Détail |
 |---|---|---|---|
-| Z1 | Passage à zod 4 | **Oui**, lot dédié avant la V1, si les golden restent identiques | l'avis GHSA-mrhx-c7xc-m3w5 (élevé) n'est corrigé qu'en zod 4.6.6 ; voir [12 §2](12-convergence-upstream.md) |
-| Z2 | Version de Node | **≥ 22** dès la V1, comme l'upstream | Node 18 et Node 20 ne sont plus maintenus (fin de vie avril 2025 et avril 2026) ; facilite la convergence |
-| Z3 | Durées de cache | 5 min (recherche), 15 min (fiche), à calibrer | conditionne le compteur d'appels ; voir [11 §3](11-anti-doublons-api.md) |
+| D-C1 | Fond de carte | IGN (France) + swisstopo (Suisse) + OpenTopoMap ailleurs si ses conditions le permettent ; pas d'OSM standard | [14 §2](14-spike-cartographie.md) |
+| D-C2 | Photos | V1 sans photo (visuel de marque) ; V1.1 une photo par fiche après confirmation de l'attribution | [14 §6](14-spike-cartographie.md) |
+| D-C3 | « Rechercher dans cette zone » | V1.1, bouton explicite, si filtre d'emprise ajouté au fork | [15 §4](15-ux-revisee-et-impacts.md) |
+| D-C4 | Leaflet embarqué dans la vue | valider (BSD-2, ≈ 43 Ko gzip, sans dépendance) | [14 §3](14-spike-cartographie.md) |
+| D-A1 | Identité vs règles d'interface ChatGPT | rester compatible (police système, lime en accent) : un seul design partout | [Cime §1](v2/design-system-cime.md) |
 
 ---
 

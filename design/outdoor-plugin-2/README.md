@@ -17,6 +17,12 @@
 8. **Parcours détaillé** : un [storyboard en 10 étapes](parcours/README.md) montre l'écran, le modèle, les messages `ui/*`, le cache et le compteur d'appels API (3 appels pour tout le parcours principal).
 9. **Dépendances** : 10 avis `npm audit` sur le fork aujourd'hui, 8 sur l'upstream 1.5.0 ; la convergence ne suffit pas, un lot d'hygiène est prévu (décisions Z1 et Z2).
 
+## Itération v2 du 04/12/2026 (UX cartographique, direction « Cime »)
+
+10. **Carte dès la V1 : faisable.** Les coordonnées sont déjà dans les résultats de recherche (0 appel API en plus) ; Leaflet tient dans la CSP fermée (≈ 45 Ko gzip). Reste à choisir le fond (D-C1). Voir [14](14-spike-cartographie.md).
+11. **Navigation progressive** : cartes compactes → Explorer cartographique → fiche, Comparer et Préparer accessibles partout. Voir [15](15-ux-revisee-et-impacts.md), [prototype v2](v2/prototype/index.html), [maquettes](v2/maquettes/), [storyboard v2](parcours/storyboard-v2.html).
+12. **Direction « Cime »** inspirée de TrailPeak, compatible avec les règles d'interface ChatGPT (police système, lime en accent). Voir [design system](v2/design-system-cime.md).
+
 ## Sommaire
 
 | # | Document |
@@ -33,6 +39,8 @@
 | 10 | [Sécurité des contenus contributeurs](10-securite-contenus-contributeurs.md) (E1) |
 | 11 | [Aucun appel API identique inutile](11-anti-doublons-api.md) (E2) |
 | 12 | [Convergence avec l'upstream 1.5.0](12-convergence-upstream.md) — lots de reprise, audit des dépendances |
+| 14 | [Spike cartographique](14-spike-cartographie.md) |
+| 15 | [UX révisée, impacts et arbitrages (v2)](15-ux-revisee-et-impacts.md) — [prototype](v2/prototype/index.html), [maquettes](v2/maquettes/), [design system « Cime »](v2/design-system-cime.md), [storyboard v2](parcours/storyboard-v2.html) |
 | 13 | [Parcours utilisateur détaillé et maquettes](parcours/README.md) — [storyboard](parcours/storyboard.html), [captures](parcours/captures/) |
 | — | [Prototype interactif local](prototype/README.md) et [captures](prototype/screenshots/) |
 
