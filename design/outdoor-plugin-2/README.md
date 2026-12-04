@@ -10,6 +10,13 @@
 4. **MCP Apps est le bon socle** : un standard rendu par ChatGPT, Claude (Web, Desktop, mobile), VS Code, Goose… Les **OpenAI MCP Extensions** n'apportent que des compléments ChatGPT (barre latérale, contexte groupé, brouillons), inégalement disponibles (« Web » = mode Work, pas ChatGPT classique ; pas de `pip`).
 5. **Architecture proposée** : un seul moteur MCP qui projette chaque résultat en texte (inchangé) + données structurées ; une vue HTML autonome servie par le serveur, qui ne parle qu'aux six outils existants via l'hôte (aucun accès réseau, aucune logique métier) ; un outil de rendu `show_routes` ; un adaptateur OpenAI isolé ; deux dépôts aux rôles nets.
 
+## Mise à jour du 04/12/2026 (après arbitrages)
+
+6. **Décisions prises** par Julien (D1–D11) et deux exigences ajoutées : sécurité des contenus contributeurs (E1) et absence d'appels API dupliqués (E2). Voir [09](09-decisions.md).
+7. **Spike D5 concluant** : le SDK standard `ext-apps` 1.7.5 fonctionne avec la pile du fork (SDK MCP 1.29, zod 3), sans pont maison. E1 et E2 y sont démontrés de bout en bout, navigateur compris.
+8. **Parcours détaillé** : un [storyboard en 10 étapes](parcours/README.md) montre l'écran, le modèle, les messages `ui/*`, le cache et le compteur d'appels API (3 appels pour tout le parcours principal).
+9. **Dépendances** : 10 avis `npm audit` sur le fork aujourd'hui, 8 sur l'upstream 1.5.0 ; la convergence ne suffit pas, un lot d'hygiène est prévu (décisions Z1 et Z2).
+
 ## Sommaire
 
 | # | Document |
@@ -22,9 +29,13 @@
 | 6 | [Skills](06-skills.md) + [brouillon du skill restructuré](skills-draft/camptocamp/SKILL.md) |
 | 7 | [Structure du package et distribution](07-package-distribution.md) — stdio vs HTTPS |
 | 8 | [Feuille de route, backlog, risques, critères d'acceptation](08-feuille-de-route.md) |
-| 9 | [Décisions à soumettre à Julien](09-decisions.md) |
+| 9 | [Décisions](09-decisions.md) — arbitrages du 04/12/2026 et décisions nouvelles Z1–Z3 |
+| 10 | [Sécurité des contenus contributeurs](10-securite-contenus-contributeurs.md) (E1) |
+| 11 | [Aucun appel API identique inutile](11-anti-doublons-api.md) (E2) |
+| 12 | [Convergence avec l'upstream 1.5.0](12-convergence-upstream.md) — lots de reprise, audit des dépendances |
+| 13 | [Parcours utilisateur détaillé et maquettes](parcours/README.md) — [storyboard](parcours/storyboard.html), [captures](parcours/captures/) |
 | — | [Prototype interactif local](prototype/README.md) et [captures](prototype/screenshots/) |
 
 ## Réversibilité
 
-Tout le contenu de ce dossier est nouveau et isolé sous `design/outdoor-plugin-2/`. Supprimer la branche annule l'ensemble.
+Tout le contenu de ce dossier est nouveau et isolé sous `design/outdoor-plugin-2/` et `spikes/`. Supprimer la branche annule l'ensemble.

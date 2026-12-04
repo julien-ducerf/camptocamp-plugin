@@ -1,6 +1,6 @@
 # 08 — Feuille de route, backlog, risques et critères d'acceptation
 
-> Rien ne démarre sans validation de l'architecture par Julien (décisions D1–D4 au minimum). Chaque lot se fait sur une branche dédiée, par PR, sans release ni déploiement non demandés.
+> Mise à jour du 04/12/2026 après les arbitrages de Julien (voir [09](09-decisions.md)). Le développement fonctionnel ne démarre qu'après sa validation du [parcours](parcours/README.md). Chaque lot se fait sur une branche dédiée, par PR, sans release, publication ni déploiement.
 
 ## Phase 0 — Levée d'incertitudes (avant tout développement)
 
@@ -8,30 +8,34 @@
 |---|---|---|---|
 | S0 | Capturer des réponses **réelles** de l'API (`/routes?…`, `/routes/{id}`, `/waypoints/{id}`, `/outings/{id}`) pour 6 activités | `ui/fixtures/*.json` + note des champs disponibles en liste et en détail | Liste exacte des champs (orientations, `height_diff_up`, durées, associations, géométrie, images et leur licence) |
 | S1 | « Hello MCP App » minimal (outil + ressource `ui://`, SDK 1.29, sans dépendance ajoutée) | branche de spike | Rendu vérifié dans : ChatGPT Desktop (stdio), ChatGPT Web mode développeur (HTTPS), ChatGPT Work, Claude Desktop (config stdio), claude.ai (connecteur) — tableau daté |
-| S2 | Pont `ui/*` : SDK `ext-apps` embarqué vs pont maison | mesure de poids et de compatibilité | décision D5 argumentée |
+| S2 | ~~Pont `ui/*` : SDK `ext-apps` embarqué vs pont maison~~ | **fait le 04/12/2026** : [spike](../../spikes/mcp-apps-sdk/README.md) | ext-apps 1.7.5 retenu (D5) |
 | S3 | Vérification VPS (lecture seule, par Julien) | empreintes `sha256` | fork ou upstream confirmé (voir audit §5) |
 
 ## V1 — essentielle
 
 | ID | Lot | Dépôt | Critères d'acceptation |
 |---|---|---|---|
+| B-00 | Hygiène des dépendances : SDK MCP 1.x à jour, `npm audit fix` sans `--force`, zod 4 si Z1, Node ≥ 22 si Z2 | MCP | 0 avis élevé ou critique atteignable ; golden identiques |
+| B-0C | Reprises upstream lot C1 (sécurité, robustesse) puis C2 | MCP | voir [12](12-convergence-upstream.md) ; golden identiques hors ajouts D3 |
 | B-01 | Sortie structurée + `outputSchema` pour les 6 outils | MCP | texte **identique octet pour octet** (tests golden sur fixtures) ; schémas validés ; aucun champ absent émis |
 | B-02 | URL canonique dans `structuredContent` (+ ligne texte si D3 accepte) | MCP | chaque élément porte `url` ; jamais construite pour un document inexistant |
 | B-03 | `annotations` (`readOnlyHint`, `idempotentHint`, `openWorldHint`) et `title` | MCP | visibles dans `tools/list` |
-| B-04 | Balisage du texte contributeur (structuré : champ `texts` ; texte : marqueurs si D3) | MCP | test d'injection : une consigne dans une description n'est pas présentée comme instruction |
+| B-04 | Sécurité des contenus contributeurs, 5 couches (E1) | MCP | tests du [doc 10 §5](10-securite-contenus-contributeurs.md) verts, dont Playwright |
+| B-20 | Cache court + coalescence + URL canonique ; mémo de la vue (E2) | MCP | scénarios du [doc 11 §4](11-anti-doublons-api.md) mesurés par compteur |
 | B-05 | `resolved_location` avec qualité de correspondance | MCP | `first_result` signalé dans la sortie |
 | B-06 | Outil `show_routes` + ressource `ui://camptocamp/explorer` (vues B, C, D) | MCP | repli texte complet ; CSP fermée ; rendu validé sur les surfaces du spike S1 |
+| B-21 | Catalogue de libellés `fr.json`, `Intl` pour dates et nombres (D11) | MCP | aucun libellé en dur dans la vue |
 | B-08 | Adaptateur OpenAI (point d'entrée global, `availableDisplayModes`, groupe de contexte, brouillon de message) | MCP | suppression du module sans régression ailleurs |
 | B-09 | Skill restructuré (`references/`) | plugin | tests de déclenchement ≥ 9/10, 0/5 faux positifs |
-| B-10 | Bundle unique + `SHA256SUMS` + `sync-mcp.sh` ; suppression de `node_modules` versionné | plugin | plugin fonctionnel en stdio sur macOS/Linux/Windows avec Node ≥ 18 ; taille < 2 Mo [cible] |
+| B-10 | Bundle unique + `SHA256SUMS` + `sync-mcp.sh` ; suppression de `node_modules` versionné | plugin | plugin fonctionnel en stdio sur macOS/Linux/Windows avec la version de Node retenue (Z2) ; taille < 2 Mo [cible] |
 | B-11 | Neutraliser `publish.yml` / `server.json` sous identité upstream (D7) | MCP | aucun workflow ne peut publier sous `@olaurendeau` |
 | B-12 | Docs d'installation par surface + `COMPATIBILITY.md` | plugin | chaque page testée et datée |
 
-## V1.1 — distante
+## V1.1 — distante (étude uniquement, D4)
 
 | ID | Lot | Critères |
 |---|---|---|
-| B-13 | Transport HTTP natif (D4) + image Docker sous l'identité du fork | `/healthz`, sans état, 4 requêtes simultanées max vers l'API, journaux sans arguments ni IP |
+| B-13 | **Étude** du transport HTTP natif (lot C3 de l'upstream) : écart avec le `mcp-proxy` du VPS, sécurité, exploitation. **Aucune migration de production** | note d'étude ; aucun changement sur le VPS, Caddy ou systemd |
 | B-14 | Guide d'auto-hébergement | un tiers déploie sans aucune référence au VPS de Julien |
 
 ## V2 — évolutions
@@ -43,15 +47,14 @@
 | B-16 | Photos des itinéraires | D6, licence par image |
 | B-17 | Explorer des waypoints (refuges, sommets) | — |
 | B-18 | Mentions `@` dans le composeur ChatGPT | extension `openai/mentions` |
-| B-19 | Convergence avec l'upstream (outils supplémentaires, `lang`) | D1 |
-| B-20 | Cache mémoire court pour ménager l'API bénévole | mesure de charge |
+| B-19 | Convergence upstream lot C4 (outils supplémentaires, `lang`) | D1, D11 |
 
 ## Dépendances
 
 ```
 S0 ──► B-01 ──► B-02, B-04, B-05 ──► B-06 ──► B-08
 S1 ──► B-06                           │
-S2 ──► B-06                           └──► B-10 ──► B-12
+S2 ✓ ─► B-06                           └──► B-10 ──► B-12
 D7 ──► B-11 ──► B-13 ──► B-14
 B-01..B-06 ──► B-09
 ```
@@ -66,8 +69,9 @@ B-01..B-06 ──► B-09
 | Charge sur l'API Camptocamp (bénévole) | moyenne | élevé (réputation) | pas d'appel en boucle depuis l'UI ; pagination explicite ; limite de concurrence ; contact opérateur |
 | Droits sur photos et fonds de carte | moyenne | élevé | hors V1 ; validation explicite (D6) |
 | Mauvaise lecture « conditions » par l'utilisateur | moyenne | élevé (sécurité) | trois temporalités visibles ; skill ; encadré permanent |
-| Injection via texte contributeur | moyenne | moyen | B-04 ; rendu texte non HTML |
-| Poids et maintenance du SDK `ext-apps` 2.x (SDK MCP 2, zod 4) | moyenne | moyen | S2 ; build-time uniquement |
+| Injection via texte contributeur | moyenne | moyen | B-04, cinq couches, tests de non-régression |
+| Dépendances vulnérables (10 avis sur le fork au 04/12/2026) | certaine | variable | B-00 ; Z1 |
+| Poids et maintenance du SDK `ext-apps` (vue ≈ 311 Ko) | moyenne | faible | 1.7.x en devDependency ; revoir au passage au SDK MCP 2 |
 
 ## Définition de « terminé » (toute la V1)
 

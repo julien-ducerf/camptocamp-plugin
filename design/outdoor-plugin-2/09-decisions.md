@@ -1,4 +1,37 @@
-# 09 — Décisions à soumettre à Julien
+# 09 — Décisions
+
+> **Arbitrages de Julien du 04/12/2026.** Le tableau ci-dessous fait foi ; l'analyse d'origine de chaque décision est conservée plus bas pour mémoire.
+
+| # | Sujet | Décision | Conséquence immédiate | Document |
+|---|---|---|---|---|
+| D1 | Base du moteur | **A + C** : fork pour la V1, convergence progressive avec l'upstream 1.5.0 | lots de reprise C1–C4 sans casser les contrats ; discussion upstream sur `location` | [12](12-convergence-upstream.md) |
+| D2 | Dépôts | **O2** : deux dépôts, vue MCP App dans le dépôt MCP | — | [07](07-package-distribution.md) |
+| D3 | Ajouts dans la sortie texte | **Accepté** : URL canoniques et balisage des contenus contributeurs, avec tests de non-régression | tests golden hors ajouts | [10](10-securite-contenus-contributeurs.md) |
+| D4 | Transport HTTP | **Reporté** : transport VPS actuel conservé ; HTTP natif étudié pour une distribution future, **sans migration de production** | lot C3 = étude | [12](12-convergence-upstream.md) |
+| D5 | Pont MCP Apps | **SDK standard** si compatible et simple → **spike concluant** : `ext-apps` 1.7.5 (SDK MCP 1.29, zod 3), en devDependency | vue ≈ 311 Ko (≈ 66 Ko gzip) | [spike](../../spikes/mcp-apps-sdk/README.md) |
+| D6 | Photos, cartographie | **V2** | CSP V1 sans image externe | — |
+| D7 | Identité de publication | **Propre au fork**, mais aucun déploiement ni publication pour l'instant | B-11 neutralise la publication sous l'identité upstream | — |
+| D8 | Skills | **Un seul skill structuré avec références** | — | [06](06-skills.md) |
+| D9 | Instance publique VPS | **Validée** : instance personnelle, jamais annoncée dans le package | — | — |
+| D10 | Conditions actuelles | **Validée** : aucune source de conditions en V1 | encadré « à vérifier » permanent | — |
+| D11 | Langue | **Français en V1, internationalisation anticipée** | libellés de la vue dans un catalogue unique (`fr.json`), dates et nombres via `Intl`, aucun texte en dur ; `lang` optionnel repris de l'upstream en V2 | — |
+
+Exigences ajoutées le même jour :
+
+- **E1** — Sécuriser le traitement et le rendu des contenus contributeurs, sans s'en remettre aux délimiteurs → [10](10-securite-contenus-contributeurs.md), démontré dans le spike.
+- **E2** — Pas d'appels identiques inutiles à l'API lors des échanges modèle ↔ UI → [11](11-anti-doublons-api.md), mesuré dans le spike.
+
+## Décisions nouvelles à prendre
+
+| # | Sujet | Recommandation | Pourquoi maintenant |
+|---|---|---|---|
+| Z1 | Passage à zod 4 | **Oui**, lot dédié avant la V1, si les golden restent identiques | l'avis GHSA-mrhx-c7xc-m3w5 (élevé) n'est corrigé qu'en zod 4.6.6 ; voir [12 §2](12-convergence-upstream.md) |
+| Z2 | Version de Node | **≥ 22** dès la V1, comme l'upstream | Node 18 et Node 20 ne sont plus maintenus (fin de vie avril 2025 et avril 2026) ; facilite la convergence |
+| Z3 | Durées de cache | 5 min (recherche), 15 min (fiche), à calibrer | conditionne le compteur d'appels ; voir [11 §3](11-anti-doublons-api.md) |
+
+---
+
+# Annexe — analyse d'origine soumise le 04/12/2026
 
 > Chaque décision porte une recommandation, ses impacts à long terme et ce qu'elle engage. Rien n'est appliqué.
 

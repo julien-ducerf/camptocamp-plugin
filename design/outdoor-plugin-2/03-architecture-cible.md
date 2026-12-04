@@ -1,5 +1,7 @@
 # 03 — Architecture cible
 
+> **Mise à jour du 04/12/2026** (arbitrages de Julien, [09](09-decisions.md)) : pont MCP Apps = SDK `ext-apps` 1.7.5 embarqué au build (spike concluant) ; cache serveur avec coalescence et mémo de la vue pour ne pas dupliquer les appels ([11](11-anti-doublons-api.md)) ; contenus contributeurs traités en cinq couches ([10](10-securite-contenus-contributeurs.md)) ; transport HTTP natif en étude seulement (D4) ; convergence upstream par lots ([12](12-convergence-upstream.md)).
+
 > Proposition à valider. Rien n'est implémenté. Les choix ouverts sont numérotés D1… et repris dans [09-decisions.md](09-decisions.md).
 
 ## 1. Principe directeur
