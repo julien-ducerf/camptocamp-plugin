@@ -1,0 +1,78 @@
+# 08 — Feuille de route, backlog, risques et critères d'acceptation
+
+> Rien ne démarre sans validation de l'architecture par Julien (décisions D1–D4 au minimum). Chaque lot se fait sur une branche dédiée, par PR, sans release ni déploiement non demandés.
+
+## Phase 0 — Levée d'incertitudes (avant tout développement)
+
+| ID | Spike | Livrable | Critère de sortie |
+|---|---|---|---|
+| S0 | Capturer des réponses **réelles** de l'API (`/routes?…`, `/routes/{id}`, `/waypoints/{id}`, `/outings/{id}`) pour 6 activités | `ui/fixtures/*.json` + note des champs disponibles en liste et en détail | Liste exacte des champs (orientations, `height_diff_up`, durées, associations, géométrie, images et leur licence) |
+| S1 | « Hello MCP App » minimal (outil + ressource `ui://`, SDK 1.29, sans dépendance ajoutée) | branche de spike | Rendu vérifié dans : ChatGPT Desktop (stdio), ChatGPT Web mode développeur (HTTPS), ChatGPT Work, Claude Desktop (config stdio), claude.ai (connecteur) — tableau daté |
+| S2 | Pont `ui/*` : SDK `ext-apps` embarqué vs pont maison | mesure de poids et de compatibilité | décision D5 argumentée |
+| S3 | Vérification VPS (lecture seule, par Julien) | empreintes `sha256` | fork ou upstream confirmé (voir audit §5) |
+
+## V1 — essentielle
+
+| ID | Lot | Dépôt | Critères d'acceptation |
+|---|---|---|---|
+| B-01 | Sortie structurée + `outputSchema` pour les 6 outils | MCP | texte **identique octet pour octet** (tests golden sur fixtures) ; schémas validés ; aucun champ absent émis |
+| B-02 | URL canonique dans `structuredContent` (+ ligne texte si D3 accepte) | MCP | chaque élément porte `url` ; jamais construite pour un document inexistant |
+| B-03 | `annotations` (`readOnlyHint`, `idempotentHint`, `openWorldHint`) et `title` | MCP | visibles dans `tools/list` |
+| B-04 | Balisage du texte contributeur (structuré : champ `texts` ; texte : marqueurs si D3) | MCP | test d'injection : une consigne dans une description n'est pas présentée comme instruction |
+| B-05 | `resolved_location` avec qualité de correspondance | MCP | `first_result` signalé dans la sortie |
+| B-06 | Outil `show_routes` + ressource `ui://camptocamp/explorer` (vues B, C, D) | MCP | repli texte complet ; CSP fermée ; rendu validé sur les surfaces du spike S1 |
+| B-08 | Adaptateur OpenAI (point d'entrée global, `availableDisplayModes`, groupe de contexte, brouillon de message) | MCP | suppression du module sans régression ailleurs |
+| B-09 | Skill restructuré (`references/`) | plugin | tests de déclenchement ≥ 9/10, 0/5 faux positifs |
+| B-10 | Bundle unique + `SHA256SUMS` + `sync-mcp.sh` ; suppression de `node_modules` versionné | plugin | plugin fonctionnel en stdio sur macOS/Linux/Windows avec Node ≥ 18 ; taille < 2 Mo [cible] |
+| B-11 | Neutraliser `publish.yml` / `server.json` sous identité upstream (D7) | MCP | aucun workflow ne peut publier sous `@olaurendeau` |
+| B-12 | Docs d'installation par surface + `COMPATIBILITY.md` | plugin | chaque page testée et datée |
+
+## V1.1 — distante
+
+| ID | Lot | Critères |
+|---|---|---|
+| B-13 | Transport HTTP natif (D4) + image Docker sous l'identité du fork | `/healthz`, sans état, 4 requêtes simultanées max vers l'API, journaux sans arguments ni IP |
+| B-14 | Guide d'auto-hébergement | un tiers déploie sans aucune référence au VPS de Julien |
+
+## V2 — évolutions
+
+| ID | Lot | Dépendance |
+|---|---|---|
+| B-07 | Filtres de cotation par système (`rating_system`, `rating_min/max`) **ajoutés** à `search_routes` | S0 |
+| B-15 | Carte (tuiles OSM ou équivalent, attribution) et tracé | D6, licence des tuiles |
+| B-16 | Photos des itinéraires | D6, licence par image |
+| B-17 | Explorer des waypoints (refuges, sommets) | — |
+| B-18 | Mentions `@` dans le composeur ChatGPT | extension `openai/mentions` |
+| B-19 | Convergence avec l'upstream (outils supplémentaires, `lang`) | D1 |
+| B-20 | Cache mémoire court pour ménager l'API bénévole | mesure de charge |
+
+## Dépendances
+
+```
+S0 ──► B-01 ──► B-02, B-04, B-05 ──► B-06 ──► B-08
+S1 ──► B-06                           │
+S2 ──► B-06                           └──► B-10 ──► B-12
+D7 ──► B-11 ──► B-13 ──► B-14
+B-01..B-06 ──► B-09
+```
+
+## Risques
+
+| Risque | Probabilité | Impact | Mitigation |
+|---|---|---|---|
+| Surfaces ChatGPT hétérogènes (classique vs Work, Desktop stdio) | élevée | élevé | spike S1 avant tout ; repli texte ; matrice datée |
+| API OpenAI MCP Extensions en mouvement (migration d'origine au 15/12/2026, dépréciations) | élevée | moyen | adaptateur isolé ; standard MCP Apps prioritaire |
+| Divergence fork / upstream | certaine | moyen | D1 ; contribution upstream de `location` et de la sortie structurée |
+| Charge sur l'API Camptocamp (bénévole) | moyenne | élevé (réputation) | pas d'appel en boucle depuis l'UI ; pagination explicite ; limite de concurrence ; contact opérateur |
+| Droits sur photos et fonds de carte | moyenne | élevé | hors V1 ; validation explicite (D6) |
+| Mauvaise lecture « conditions » par l'utilisateur | moyenne | élevé (sécurité) | trois temporalités visibles ; skill ; encadré permanent |
+| Injection via texte contributeur | moyenne | moyen | B-04 ; rendu texte non HTML |
+| Poids et maintenance du SDK `ext-apps` 2.x (SDK MCP 2, zod 4) | moyenne | moyen | S2 ; build-time uniquement |
+
+## Définition de « terminé » (toute la V1)
+
+- Les six outils répondent comme avant pour un client texte (tests golden verts).
+- L'Explorer s'affiche et fonctionne sur au moins une surface ChatGPT et une surface Claude, **réellement testées par un appel d'outil métier**, avec la date et la version des clients.
+- Aucune donnée affichée n'est absente de la réponse MCP (tests de rendu sur fixtures amputées).
+- Aucune dépendance de production ajoutée sans validation ; aucune URL personnelle dans le package.
+- Docs d'installation à jour, `COMPATIBILITY.md` daté, CHANGELOG.

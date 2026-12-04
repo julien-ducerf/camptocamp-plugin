@@ -1,0 +1,71 @@
+# 09 — Décisions à soumettre à Julien
+
+> Chaque décision porte une recommandation, ses impacts à long terme et ce qu'elle engage. Rien n'est appliqué.
+
+## D1 — Base du moteur MCP : fork actuel ou upstream 1.5.0 ?
+
+| Option | Impact à long terme |
+|---|---|
+| **A. Rester sur le fork (`1.0.3` + filtres) et y ajouter la sortie structurée** *(recommandé pour la V1)* | Contrats des six outils préservés ; travail limité ; mais l'écart avec l'upstream (15 outils, HTTP, `lang`, URL, balisage) se creuse et devra être rattrapé ou assumé. |
+| B. Repartir de l'upstream `1.5.0` et réimplanter `location`, les alias et les filtres multiples | Récupère beaucoup de valeur (sécurité, HTTP, couverture) ; **casse** le contrat actuel de `search_routes` sauf à maintenir une variante divergente lourde. |
+| C. Proposer `location` et la sortie structurée à l'upstream, puis dépendre de lui | Le plus durable et le plus ouvert ; dépend du mainteneur et de son calendrier ; contrats du fork non garantis. |
+
+**Recommandation :** A pour la V1, **en concevant la sortie structurée comme un module isolé et proposable upstream**, et ouvrir en parallèle une discussion avec Olivier Laurendeau (C). Réexaminer B/C à la V2. **Engage** : maintenir un fork actif.
+
+## D2 — Organisation des dépôts
+
+**Recommandation : O2** (deux dépôts aux rôles nets, synchronisation par release + empreinte). La vue MCP App vit dans le dépôt MCP. Pas de fusion.
+**Impact :** séparation claire moteur / distribution ; deux numéros de version à suivre via `COMPATIBILITY.md`. Une fusion ultérieure reste possible ; l'inverse est plus coûteux.
+
+## D3 — Ajouts compatibles dans la sortie **texte**
+
+Ajouter une ligne `URL:` et des marqueurs autour du texte contributeur change le texte, sans changer le schéma d'entrée.
+
+| Option | Impact |
+|---|---|
+| Texte strictement figé ; URL et balisage seulement en `structuredContent` | contrat maximal, mais le skill reste sans lien dans les clients qui ignorent `structuredContent` |
+| **Ajout de lignes, sans retrait ni reformulation** *(recommandé)* | les clients texte gagnent les liens et la protection contre l'injection ; un client qui parserait le texte à la ligne près pourrait être surpris (aucun connu) |
+
+## D4 — Transport HTTP
+
+| Option | Impact |
+|---|---|
+| Garder `mcp-proxy` Python devant le stdio sur le VPS | rien à changer pour Julien ; **aucune** solution distante pour les tiers |
+| **Porter le module HTTP de l'upstream (MIT) dans le fork** *(recommandé, V1.1)* | image Docker autonome pour tous ; possibilité future de retirer `mcp-proxy` du VPS (décision d'exploitation distincte, hors de ce chantier) |
+
+## D5 — Pont MCP Apps côté vue
+
+SDK `@modelcontextprotocol/ext-apps` embarqué au build (devDependency) **ou** pont maison minimal. **Recommandation : décider après le spike S2**, avec une préférence pour le SDK si le poids reste raisonnable, parce qu'il suit la spec. **Impact :** le SDK 2.x tire le SDK MCP 2.x et zod 4 dans la chaîne de build (pas en production serveur).
+
+## D6 — Photos et cartographie
+
+**Recommandation : exclues de la V1.** En V2, seulement après vérification de la licence de chaque image (les images Camptocamp ont des licences propres) et du fond de carte (OSM/OpenTopoMap avec attribution ; jamais des tuiles nécessitant une clé). **Impact :** V1 plus pauvre visuellement, mais aucune exposition juridique ni ouverture de CSP.
+
+## D7 — Identité de publication du fork
+
+`server.json`, `Dockerfile`, `publish.yml` désignent l'upstream.
+**Recommandation :** désactiver la publication automatique dans le fork, puis choisir une identité propre si une distribution npm/GHCR est voulue (par exemple `@julien-ducerf/mcp-camptocamp`, `ghcr.io/julien-ducerf/mcp-camptocamp`, `io.github.julien-ducerf/mcp-camptocamp`). **Impact :** clarté pour les utilisateurs et respect de l'upstream ; un nom à maintenir.
+
+## D8 — Nombre de skills
+
+**Recommandation :** un skill restructuré avec `references/` ; skill d'onboarding OpenAI seulement en cas de publication ChatGPT. **Impact :** une seule source pour les règles de sécurité.
+
+## D9 — Instance publique sur le VPS
+
+Le VPS expose aujourd'hui un MCP public sans authentification.
+**Recommandation :** ne **jamais** l'annoncer comme endpoint communautaire dans le package ; le conserver comme instance personnelle. Si l'UI est ajoutée à cette instance, traiter la migration d'origine des widgets ChatGPT. **Impact :** pas de charge ni de responsabilité envers des tiers.
+
+## D10 — Conditions actuelles
+
+**Recommandation :** aucune source de conditions (météo, nivologie) en V1 ; l'UI et le skill orientent vers les sources officielles. Le MCP météo AIP2 a été retiré le 13/11/2026 et n'est pas à réintroduire pour ce chantier. **Impact :** périmètre maîtrisé ; l'utilisateur garde la responsabilité de la vérification, explicitement.
+
+## D11 — Langue
+
+FR seulement en V1 (le fork code `lang=fr`). L'ajout d'un `lang` optionnel est compatible et pourra suivre l'upstream. **Impact :** audience francophone d'abord.
+
+## Points à confirmer par Julien (faits manquants)
+
+1. Résultat des empreintes `sha256` sur le VPS (audit §5).
+2. Le compte `jducerf` est-il un ancien nom de `julien-ducerf` (liens des notes et README) ?
+3. Plan ChatGPT et espaces de travail disponibles pour les tests (mode développeur, Work).
+4. Souhait ou non de publier un jour dans le répertoire public OpenAI ou Anthropic (impose un MCP distant et une revue).
