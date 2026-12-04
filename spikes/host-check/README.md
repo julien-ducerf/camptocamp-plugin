@@ -44,12 +44,14 @@ npm test          # contrôle local du contrat MCP et du rendu (les tuiles écho
 4. Refaire avec le thème sombre et la fenêtre étroite (simulation mobile).
 5. Retirer l'entrée de la configuration à la fin.
 
-## Protocole B : ChatGPT (mode développeur, connecteur distant)
+## Protocole B : ChatGPT (tunnel HTTPS temporaire)
 
-ChatGPT n'accepte que des serveurs MCP joignables en HTTPS. Le kit n'expose que stdio : il faut donc soit un
-tunnel local temporaire, soit un hébergement de test. **Les deux sont des expositions publiques : à décider
-explicitement par Julien, jamais sur le VPS de production.** Une fois exposé : Paramètres → Applications →
-mode développeur → créer le connecteur, puis mêmes étapes 2 à 4, sur Desktop et sur l'application mobile.
+Voir `design/outdoor-plugin-2/17-recette-chatgpt.md`. En bref, **après validation explicite de Julien** :
+`brew install cloudflared`, puis `./tester-chatgpt.sh` (serveur `src/http.mjs` sur 127.0.0.1, chemin secret,
+arrêt automatique après 60 min) ; ajouter l'URL affichée dans ChatGPT web → Plugins → Add custom MCP server,
+sans authentification ; tester web, Desktop et mobile ; Ctrl+C puis supprimer le plugin. Jamais sur le VPS.
+
+Contrôle local du mode HTTP : `node test-http.mjs`.
 
 ## Grille de résultats à remplir
 

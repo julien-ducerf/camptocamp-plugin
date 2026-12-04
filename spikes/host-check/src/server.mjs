@@ -21,7 +21,7 @@ export function createServer(html) {
       _meta: { ui: { csp: { connectDomains: [], resourceDomains: DOMAINS }, prefersBorder: true }, "openai/ui": { availableDisplayModes: ["inline", "fullscreen"] } } }] }));
   return server;
 }
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
+if (process.argv[1] && /server\.(m?js)$/.test(process.argv[1]) && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
   const { readFileSync } = await import("node:fs");
   const html = readFileSync(new URL("./host-check.html", import.meta.url), "utf8");
   await createServer(html).connect(new StdioServerTransport());

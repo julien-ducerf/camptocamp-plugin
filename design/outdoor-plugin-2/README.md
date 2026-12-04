@@ -41,6 +41,7 @@
 | 12 | [Convergence avec l'upstream 1.5.0](12-convergence-upstream.md) — lots de reprise, audit des dépendances |
 | 14 | [Spike cartographique](14-spike-cartographie.md) |
 | 16 | [Validation des fonds, du repli et des hôtes réels](16-validation-fonds-et-hotes.md) — kit `spikes/host-check` |
+| 17 | [Recette ChatGPT par tunnel temporaire](17-recette-chatgpt.md) — préparée, tunnel non ouvert |
 | 15 | [UX révisée, impacts et arbitrages (v2)](15-ux-revisee-et-impacts.md) — [prototype](v2/prototype/index.html), [maquettes](v2/maquettes/), [design system « Cime »](v2/design-system-cime.md), [storyboard v2](parcours/storyboard-v2.html) |
 | 13 | [Parcours utilisateur détaillé et maquettes](parcours/README.md) — [storyboard](parcours/storyboard.html), [captures](parcours/captures/) |
 | — | [Prototype interactif local](prototype/README.md) et [captures](prototype/screenshots/) |
