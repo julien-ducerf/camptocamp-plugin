@@ -19,7 +19,7 @@ par un tunnel HTTPS temporaire depuis son Mac, sans toucher au VPS AI Platform 2
 | Origine de la vue | `https://mcp-endpoint-<hash>.web-sandbox.oaiusercontent.com`, hash dérivé de l'URL exacte du serveur | idem |
 
 Conséquence : le kit est déjà conforme côté interface (outil en lecture seule, `readOnlyHint`, MIME, CSP).
-**Point bloquant possible : la formule ChatGPT de Julien.** Pro ou Business : OK. Plus : non documenté, à essayer.
+**Formule** : Julien est en Plus, non mentionné par la doc OpenAI, mais il a déjà ajouté de nombreux serveurs MCP dans ChatGPT (constat de Julien, 04/12) : son expérience prime, le test le confirmera.
 
 ## 2. Tunnel recommandé : Quick Tunnel Cloudflare
 
