@@ -45,7 +45,7 @@ sélection, comparaison, analyse IA et accompagnement à la préparation de sort
 | D-A1 | **Validé** : identité Cime (vert forêt, lime), compatible avec les règles des hôtes, thème sombre | [Cime](v2/design-system-cime.md) |
 
 Avant le développement complet : (1) validation technique des fonds et attributions — [16 §1](16-validation-fonds-et-hotes.md) ;
-(2) chargement dans de vrais hôtes — kit prêt, exécution à faire sur la machine de Julien ([16 §4](16-validation-fonds-et-hotes.md)) ;
+(2) chargement dans de vrais hôtes — Claude Desktop : 5 fonds sur 6 passent, SCAN 25 échoue et est **écarté de la V1** (Julien, 16 h 54) ; ChatGPT à tester ([16 §4](16-validation-fonds-et-hotes.md)) ;
 (3) frontière et absence de tuiles — mesurés ([16 §2–3](16-validation-fonds-et-hotes.md)) ; (4) ce document et la PR brouillon — à jour.
 
 ---

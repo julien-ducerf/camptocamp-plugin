@@ -93,7 +93,35 @@ Dans les 12 cas : les 4 repères sont affichés, la sélection marche depuis la 
 abandonné après 4 erreurs sans aucune tuile chargée ; pas de boucle de réessai. Quand aucun fond ne reste,
 l'attribution se réduit à « Données © contributeurs Camptocamp ».
 
-## 4. Hôtes réels : préparé, pas encore exécuté
+## 4. Hôtes réels
+
+### Résultat dans Claude Desktop (macOS, 04/12/2026, 16 h 54)
+
+Kit installé dans le Claude Desktop de Julien (serveur stdio local) :
+
+| Cas | Fond | Résultat |
+|---|---|---|
+| fr | Plan IGN v2 | passe |
+| fr-scan | SCAN 25 touristique | **échec : 0 tuile chargée, 13 erreurs** |
+| ch | swisstopo | passe |
+| it | OpenTopoMap | passe |
+| border | Plan IGN v2 au point frontalier La Poire | passe |
+| ch-edge | swisstopo au point frontalier La Poire | passe |
+
+Niveau de preuve : l'échec de SCAN 25 est **vu sur capture par Julien**. Les cinq succès viennent de la lecture
+du diagnostic par l'assistant de la conversation Claude Desktop ; je n'ai pas eu le JSON moi-même.
+Le code HTTP de l'échec SCAN 25 n'est pas connu. **Hypothèse** : accès restreint (SCAN 25 relève des données
+à accès restreint de la Géoplateforme, avec licence propre) ; un 401 ou 403 le confirmerait, une erreur d'URL
+ou de nom de couche reste possible.
+
+Conséquences :
+- **SCAN 25 écarté de la V1** (décision de Julien, 16 h 54). Plan IGN v2 reste le fond France. Le repli
+  automatique (IGN → OpenTopoMap → aucun fond) évite de toute façon la carte grise.
+- IGN et swisstopo semblent couvrir le point frontalier La Poire. La règle V1 reste OpenTopoMap pour les zones
+  mixtes (homogénéité), mais une règle plus fine serait possible plus tard.
+- **ChatGPT reste à tester** : il faut une exposition HTTPS, à valider à part.
+
+### Préparation du kit
 
 **Fait** : impossible depuis cet environnement (aucun appareil relié, réseau sortant bloqué vers les fournisseurs
 de tuiles). Le kit `spikes/host-check` est prêt : serveur MCP stdio de test, un outil, 6 cartes sur des points
@@ -114,7 +142,8 @@ mobile sans erreur). Le protocole et la grille de résultats sont dans son READM
 
 ## 6. Conditions restantes avant de figer D-C1
 
-1. Résultats du kit dans Claude Desktop et ChatGPT (Desktop et mobile).
+1. ~~Claude Desktop~~ fait (§4) ; reste ChatGPT, Desktop et mobile.
 2. Licence et attribution exactes de Plan IGN v2 lues sur la fiche officielle.
 3. Contact avec OpenTopoMap avant mise en service publique, et suivi de l'abandon annoncé du raster.
-4. Format `jpeg` swisstopo confirmé (le kit le tranche aussi).
+4. ~~Format `jpeg` swisstopo~~ : le cas `ch` passe dans Claude Desktop.
+5. SCAN 25 : seulement si Julien veut ce rendu (licence selon l'usage, coût, clé jamais exposée dans la vue).
