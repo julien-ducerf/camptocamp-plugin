@@ -28,6 +28,7 @@
 | B-23 | Explorer cartographique (Leaflet, fond automatique selon les pays Camptocamp : IGN Plan v2 / swisstopo / OpenTopoMap, CSP `resourceDomains`, Trusted Types en liste blanche, aucun proxy) | MCP | scénarios du spike carto ; repli sans carte si l'hôte refuse le domaine ; résultats toujours accessibles |
 | B-23a | Validation dans les hôtes réels (kit `spikes/host-check`) — **préalable à B-23** | — | grille remplie pour Claude Desktop et ChatGPT, Desktop et mobile |
 | B-24 | Thème « Cime » clair et sombre | MCP | contrastes AA vérifiés ; police système |
+| B-25 | **Proposé par Julien (05/12), à arbitrer** : recherche par rayon autour d'une commune (« randonnées à 20 km de Seillonnaz, 800 m D+ max »). Géocodage de la commune → cercle → `bbox` 3857 déjà accepté par `search_routes` du fork → filtre de distance réel. Point à trancher : le géocodeur (service externe nouveau, ex. Géoplateforme IGN pour la France) | MCP | commune ambiguë signalée, jamais devinée ; rayon borné ; 1 appel Camptocamp par recherche |
 | B-21 | Catalogue de libellés `fr.json`, `Intl` pour dates et nombres (D11) | MCP | aucun libellé en dur dans la vue |
 | B-08 | Adaptateur OpenAI (point d'entrée global, `availableDisplayModes`, groupe de contexte, brouillon de message) | MCP | suppression du module sans régression ailleurs |
 | B-09 | Skill restructuré (`references/`) | plugin | tests de déclenchement ≥ 9/10, 0/5 faux positifs |
