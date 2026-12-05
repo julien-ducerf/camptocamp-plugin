@@ -11,7 +11,7 @@
 |---|---|---|
 | 1 — fonctions MCP | B-00, B-0C, B-01, B-02, B-03, B-05, **B-25**, **B-19 avancé en V1**, **B-07 avancé en V1** | sortie structurée des 6 outils ; recherche par rayon autour d'une commune ; reprises upstream C4 (sorties `get_outings` / `outing_stats`, `lang`, capacité des refuges, zones) derrière de nouveaux noms ; filtres de cotation par système |
 | 2 — résultats dans ChatGPT | B-04, B-20, B-06, B-24, B-21, B-08 | cartes inline, fiche, sélection, Comparer, Préparer, thème Cime clair/sombre, sans carte |
-| 3 — carte, plus tard | B-22, B-23 (France seule : Plan IGN v2), B-23a | swisstopo et OpenTopoMap repoussés ; recette ChatGPT des fonds suspendue |
+| V2 — carte | B-22, B-23 (France d'abord : Plan IGN v2), B-23a | carte reportée en V2 (Julien, 10 h 54) ; swisstopo et OpenTopoMap encore après ; recette ChatGPT des fonds suspendue ; le travail fait (spikes, doc 16, 17) reste disponible |
 | ensuite | B-09 à B-12 | skill, bundle, docs |
 
 ## Phase 0 — Levée d'incertitudes (avant tout développement)

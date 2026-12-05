@@ -34,8 +34,8 @@ Exigences ajoutées le même jour :
 ## Repriorisation du 05/12/2026 (10 h 54)
 
 Les cartes ne sont plus prioritaires, et hors France encore moins. Priorité : un maximum de fonctions dans le MCP,
-puis les résultats dans ChatGPT avec l'UI v2 (cartes inline, fiche, comparer, préparer). La carte passe au rang 3,
-France seule (Plan IGN v2) quand elle viendra ; swisstopo et OpenTopoMap sont repoussés ; la recette ChatGPT des
+puis les résultats dans ChatGPT avec l'UI v2 (cartes inline, fiche, comparer, préparer). La carte passe en **V2**,
+France d'abord (Plan IGN v2) ; swisstopo et OpenTopoMap sont repoussés ; la recette ChatGPT des
 fonds est suspendue. Ordre des lots : [08, repriorisation](08-feuille-de-route.md).
 
 ## Arbitrages D-C et D-A tranchés par Julien le 04/12/2026 (16 h 28)
