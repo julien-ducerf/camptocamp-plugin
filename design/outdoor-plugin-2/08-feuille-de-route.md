@@ -2,6 +2,18 @@
 
 > Mise à jour du 04/12/2026 après les arbitrages de Julien (voir [09](09-decisions.md)). Le développement fonctionnel ne démarre qu'après sa validation du [parcours](parcours/README.md). Chaque lot se fait sur une branche dédiée, par PR, sans release, publication ni déploiement.
 
+## Repriorisation de Julien (05/12/2026, 10 h 54) — fait foi sur l'ordre ci-dessous
+
+> « Les cartes ne sont pas prioritaires, encore moins les pays en dehors de la France. La priorité : un maximum de
+> fonctions dans le MCP et des résultats dans ChatGPT avec l'UI que l'on a vue. »
+
+| Rang | Lots | Contenu |
+|---|---|---|
+| 1 — fonctions MCP | B-00, B-0C, B-01, B-02, B-03, B-05, **B-25**, **B-19 avancé en V1**, **B-07 avancé en V1** | sortie structurée des 6 outils ; recherche par rayon autour d'une commune ; reprises upstream C4 (sorties `get_outings` / `outing_stats`, `lang`, capacité des refuges, zones) derrière de nouveaux noms ; filtres de cotation par système |
+| 2 — résultats dans ChatGPT | B-04, B-20, B-06, B-24, B-21, B-08 | cartes inline, fiche, sélection, Comparer, Préparer, thème Cime clair/sombre, sans carte |
+| 3 — carte, plus tard | B-22, B-23 (France seule : Plan IGN v2), B-23a | swisstopo et OpenTopoMap repoussés ; recette ChatGPT des fonds suspendue |
+| ensuite | B-09 à B-12 | skill, bundle, docs |
+
 ## Phase 0 — Levée d'incertitudes (avant tout développement)
 
 | ID | Spike | Livrable | Critère de sortie |

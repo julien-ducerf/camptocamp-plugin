@@ -31,6 +31,13 @@ Exigences ajoutées le même jour :
 | D6 | Photos et cartographie | **Révisé** : carte étudiée dès la V1 (spike [14](14-spike-cartographie.md)) ; tracés, couches avancées et 3D restent en V2 |
 | — | Direction artistique | **Inspiration TrailPeak**, navigation progressive inspirée de SNCF Connect, sans copie ([15](15-ux-revisee-et-impacts.md), [Cime](v2/design-system-cime.md)) |
 
+## Repriorisation du 05/12/2026 (10 h 54)
+
+Les cartes ne sont plus prioritaires, et hors France encore moins. Priorité : un maximum de fonctions dans le MCP,
+puis les résultats dans ChatGPT avec l'UI v2 (cartes inline, fiche, comparer, préparer). La carte passe au rang 3,
+France seule (Plan IGN v2) quand elle viendra ; swisstopo et OpenTopoMap sont repoussés ; la recette ChatGPT des
+fonds est suspendue. Ordre des lots : [08, repriorisation](08-feuille-de-route.md).
+
 ## Arbitrages D-C et D-A tranchés par Julien le 04/12/2026 (16 h 28)
 
 Orientation UX/UI v2 validée, carte dès la V1 comprise. Toutes les fonctionnalités initiales sont conservées :
