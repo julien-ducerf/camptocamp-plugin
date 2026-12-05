@@ -1,0 +1,17 @@
+{
+  "name": "spike-mcp-apps-sdk",
+  "private": true,
+  "type": "module",
+  "description": "Spike D5 isolé : SDK MCP Apps (ext-apps 1.x) avec SDK MCP 1.29 et zod 3, comme le fork.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test:server": "node test-server.mjs",
+    "test:bridge": "node test-bridge.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "esbuild": "^0.25.0",
+    "zod": "3.25.76"
+  }
+}

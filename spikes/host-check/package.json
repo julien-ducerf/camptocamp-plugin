@@ -1,0 +1,11 @@
+{
+  "name": "spike-host-check",
+  "private": true,
+  "type": "module",
+  "description": "Kit de vérification dans de vrais hôtes MCP Apps : rendu des fonds IGN, swisstopo et OpenTopoMap sous CSP déclarée. N'appelle pas l'API Camptocamp.",
+  "scripts": { "build": "node build.mjs", "test": "node test.mjs" },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "1.7.5", "@modelcontextprotocol/sdk": "1.29.0", "zod": "3.25.76",
+    "leaflet": "1.9.4", "esbuild": "^0.25.0"
+  }
+}

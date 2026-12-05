@@ -1,0 +1,10 @@
+import { build } from "esbuild";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+mkdirSync("dist", { recursive: true });
+const view = await build({ entryPoints: ["view/main.js"], bundle: true, format: "esm", platform: "browser", target: "es2022", minify: true, write: false });
+const js = view.outputFiles[0].text;
+const html = readFileSync("view/index.html", "utf8").replace("<script>/*__BUNDLE__*/</script>", () => `<script type="module">${js.replace(/<\/script/gi, "<\\/script")}</script>`);
+writeFileSync("dist/explorer.html", html);
+await build({ entryPoints: ["host/host.js"], bundle: true, format: "esm", platform: "browser", target: "es2022", outfile: "dist/host.js" });
+writeFileSync("dist/host.html", `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><h1>Hôte de spike</h1><script type="module" src="/host.js"></script></body></html>`);
+console.log(JSON.stringify({ explorerHtmlBytes: Buffer.byteLength(html), viewJsBytes: Buffer.byteLength(js) }));

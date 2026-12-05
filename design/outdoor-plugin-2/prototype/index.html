@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampToCamp Explorer — prototype de conception</title>
+<style>
+/* ===== Jetons « Topo » (repli des variables d'hôte MCP Apps) ===== */
+:root{
+  --topo-bg:var(--color-background-primary,#fff);
+  --topo-surface:var(--color-background-secondary,#f4f5f7);
+  --topo-text:var(--color-text-primary,#1b1e23);
+  --topo-text-muted:var(--color-text-secondary,#5a6270);
+  --topo-border:var(--color-border-primary,#dadde3);
+  --topo-accent:#1f5faf;
+  --topo-hist:#5a6270;
+  --topo-dated-fg:#7a5a00; --topo-dated-bg:#fff6d6;
+  --topo-verify-fg:#8a3b12; --topo-verify-bg:#fcede4;
+  --font:var(--font-sans,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--radius:8px;
+  --act-mountain_climbing:#6b4fa0;--act-rock_climbing:#b5531f;--act-snow_ice_mixed:#2c7a8c;
+  --act-ice_climbing:#3f86c7;--act-hiking:#4d7a2e;--act-skitouring:#1f5faf;
+}
+.dark{
+  --topo-bg:#16181c;--topo-surface:#1f2228;--topo-text:#eceef1;--topo-text-muted:#a3aab6;
+  --topo-border:#343943;--topo-accent:#7fb1f0;--topo-hist:#a3aab6;
+  --topo-dated-fg:#f2d27a;--topo-dated-bg:#3a3220;--topo-verify-fg:#f2b08a;--topo-verify-bg:#3b261c;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font);background:#e9ebef;color:#1b1e23}
+button,input,select{font:inherit}
+/* ===== Simulateur d'hôte (hors produit) ===== */
+.host{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px;min-height:100vh}
+@media (max-width:1100px){.host{grid-template-columns:1fr}}
+.hostbar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#22262e;color:#e6e8ec;padding:10px 14px;border-radius:10px}
+.hostbar b{font-weight:600}.hostbar label{display:flex;gap:6px;align-items:center;font-size:13px}
+.hostbar select{background:#333944;color:#fff;border:1px solid #4a5160;border-radius:6px;padding:3px 6px}
+.hostnote{grid-column:1/-1;font-size:12.5px;color:#3c4350;background:#fff;border:1px solid #d5d9e0;border-radius:10px;padding:10px 14px}
+.stage{display:flex;justify-content:center;align-items:flex-start}
+.frame{min-width:0;background:var(--topo-bg);color:var(--topo-text);border:1px solid #c9ced8;border-radius:14px;overflow:hidden;width:100%}
+.frame.inline{border-radius:12px}
+.log{background:#fff;border:1px solid #d5d9e0;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;max-height:calc(100vh - 140px);overflow:auto;position:sticky;top:16px}
+.log h3{font:600 13px var(--font);margin:0 0 8px}
+.log .entry{border-top:1px solid #eceef2;padding:6px 0;white-space:pre-wrap;word-break:break-word}
+.log .m{color:#1f5faf;font-weight:600}
+/* ===== Vue MCP App ===== */
+.app{font-family:var(--font);display:flex;flex-direction:column;min-height:560px}
+.inline .app{min-height:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--s4);border-bottom:1px solid var(--topo-border)}
+.brand{display:flex;gap:8px;align-items:center;font-weight:600;font-size:16px}
+.brand svg{flex:none}
+.source{font-size:12px;color:var(--topo-text-muted)}
+.search{display:flex;flex-wrap:wrap;gap:var(--s2);padding:var(--s3) var(--s4);align-items:center;border-bottom:1px solid var(--topo-border)}
+.search input[type=text]{flex:1 1 220px;min-width:0;padding:9px 10px;border:1px solid var(--topo-border);border-radius:var(--radius);background:var(--topo-bg);color:var(--topo-text)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--topo-border);background:var(--topo-bg);color:var(--topo-text);border-radius:999px;padding:5px 11px;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{border-color:var(--topo-accent);box-shadow:inset 0 0 0 1px var(--topo-accent);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.zone{flex-basis:100%;font-size:12.5px;color:var(--topo-text-muted)}
+.body{display:grid;grid-template-columns:240px 1fr;flex:1;min-height:0}
+.filters{border-right:1px solid var(--topo-border);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s4)}
+.filters h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--topo-text-muted)}
+.range{display:flex;gap:6px;align-items:center}
+.range input,.range select{width:100%;min-width:0;padding:6px;border:1px solid var(--topo-border);border-radius:6px;background:var(--topo-bg);color:var(--topo-text)}
+.unavailable{font-size:12px;color:var(--topo-text-muted);font-style:italic;border-top:1px dashed var(--topo-border);padding-top:8px}
+.btn{border:1px solid var(--topo-border);background:var(--topo-surface);color:var(--topo-text);border-radius:var(--radius);padding:8px 12px;cursor:pointer;min-height:36px}
+.btn.primary{background:var(--topo-accent);border-color:var(--topo-accent);color:#fff}
+.dark .btn.primary{color:#0e1a2b}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--topo-accent);outline-offset:2px}
+.results{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);overflow:auto}
+.reshead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--topo-text-muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s3)}
+.card{border:1px solid var(--topo-border);border-radius:var(--radius);padding:var(--s3);display:flex;flex-direction:column;gap:8px;background:var(--topo-bg)}
+.card.sel{border-color:var(--topo-accent);box-shadow:0 0 0 1px var(--topo-accent)}
+.card .prefix{font-size:12px;color:var(--topo-text-muted);text-transform:uppercase;letter-spacing:.03em}
+.card .title{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cardtop{display:flex;gap:8px;align-items:flex-start}
+.cardtop input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--topo-accent)}
+.figs{display:flex;flex-wrap:wrap;gap:6px 14px}
+.fig{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+.fig .ic{color:var(--topo-text-muted);font-size:12px}
+.fig .v{font-weight:600;font-size:16px}
+.fig .u{font-size:12px;color:var(--topo-text-muted)}
+.fig.missing .v{font-weight:400;font-style:italic;color:var(--topo-text-muted);font-size:13px}
+.ratings{display:flex;flex-wrap:wrap;gap:5px}
+.rating{border:1px solid var(--topo-border);border-radius:4px;padding:1px 6px;font-size:12px;background:var(--topo-surface);font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.act{display:inline-flex;align-items:center;gap:5px}
+.cardactions{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+a{color:var(--topo-accent)}
+.linkbtn{background:none;border:none;color:var(--topo-accent);cursor:pointer;padding:6px 0;text-decoration:underline;min-height:32px}
+.selbar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:var(--s3) var(--s4);border-top:1px solid var(--topo-border);background:var(--topo-surface)}
+.selbar .names{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 200px}
+.verify{background:var(--topo-verify-bg);color:var(--topo-verify-fg);border-radius:var(--radius);padding:var(--s3);font-size:13px}
+.verify b{display:block;margin-bottom:2px}
+.hist{border-left:3px solid var(--topo-hist);padding:2px 0 2px var(--s3)}
+.hist .lbl,.community{font-size:12px;color:var(--topo-text-muted)}
+.quote{white-space:pre-wrap;margin:6px 0}
+.dated{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--topo-border)}
+.age{display:inline-block;background:var(--topo-dated-bg);color:var(--topo-dated-fg);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600}
+.detail{padding:var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s4);overflow:auto;max-width:880px}
+.detail h2{margin:0;font-size:20px;line-height:1.25}
+.section h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--topo-text-muted);margin:0 0 6px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13.5px}
+.kv dt{color:var(--topo-text-muted)}.kv dd{margin:0}
+.notice{font-size:12.5px;border:1px dashed var(--topo-border);border-radius:var(--radius);padding:8px 10px;color:var(--topo-text-muted)}
+table.cmp{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--topo-border);padding:8px;text-align:left;vertical-align:top}
+table.cmp thead th{background:var(--topo-surface);position:sticky;top:0}
+table.cmp td.miss{color:var(--topo-text-muted);font-style:italic}
+.cmpwrap{overflow:auto}
+.compass{display:grid;grid-template-columns:repeat(3,36px);gap:4px;justify-content:start}
+.compass button{height:36px;border:1px solid var(--topo-border);background:var(--topo-bg);color:var(--topo-text);border-radius:6px;cursor:pointer;font-size:12px}
+.compass button[aria-pressed=true]{background:var(--topo-accent);color:#fff;border-color:var(--topo-accent)}
+.compass span{height:36px}
+/* Inline */
+.inl{padding:var(--s3) var(--s4);display:flex;flex-direction:column;gap:var(--s3)}
+.inl .head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.carousel{display:flex;gap:var(--s3);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.carousel .card{min-width:210px;max-width:240px;scroll-snap-align:start}
+.small{font-size:12px;color:var(--topo-text-muted)}
+/* Responsive */
+.narrow .body{grid-template-columns:1fr}
+.narrow .filters{border-right:none;border-bottom:1px solid var(--topo-border)}
+.narrow .filters.collapsed>*:not(.ftoggle){display:none}
+.ftoggle{display:none}
+.narrow .ftoggle{display:block}
+.narrow .grid{grid-template-columns:1fr}
+.narrow .detail{padding:var(--s4)}
+.narrow .btn,.narrow .chip{min-height:44px}
+.narrow .cardtop input{width:24px;height:24px}
+.narrow .top{flex-wrap:wrap}.narrow .source{flex-basis:100%}
+.linkbtn{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="host">
+  <div class="hostbar" role="group" aria-label="Simulateur d'hôte (hors produit)">
+    <b>Simulateur d'hôte</b>
+    <label>Mode <select id="h-mode"><option value="fullscreen">fullscreen</option><option value="inline">inline</option></select></label>
+    <label>Largeur <select id="h-width"><option value="1280">Desktop 1280</option><option value="768">Tablette 768</option><option value="375">Mobile 375</option></select></label>
+    <label>Thème <select id="h-theme"><option value="light">clair</option><option value="dark">sombre</option></select></label>
+    <label>Hôte <select id="h-host"><option value="chatgpt">ChatGPT (extensions openai/*)</option><option value="standard">Hôte MCP Apps standard</option></select></label>
+  </div>
+  <div class="hostnote">
+    <b>Prototype local de conception — sans backend, sans appel réseau.</b> Données : extraits <b>réels</b> capturés dans la documentation de
+    <a href="https://github.com/olaurendeau/mcp-camptocamp/tree/main/docs/tools">olaurendeau/mcp-camptocamp</a> le 05/10/2026 (recherche ski de randonnée en Vanoise, fiche du Mont Pourri, itinéraire 54085).
+    Rien n'a été complété : les champs absents de ces captures s'affichent comme absents. Changer les filtres montre l'appel <code>tools/call</code> qui serait envoyé, sans produire de nouveaux résultats.
+    Le journal de droite liste les messages MCP Apps que la vue enverrait à l'hôte.
+  </div>
+  <div class="stage"><div id="frame" class="frame"><div id="app" class="app" aria-live="polite"></div></div></div>
+  <aside class="log" aria-label="Messages envoyés à l'hôte"><h3>Messages vue → hôte</h3><div id="log"></div></aside>
+</div>
+
+<script>
+"use strict";
+/* ===================== Données (captures réelles, contrat structuré proposé) ===================== */
+const CAPTURE = "Capture upstream v1.3.0 du 05/10/2026";
+const SEARCH_RESULT = {
+  provenance:{source:"camptocamp.org",fetched_at:"2026-10-05",lang:"fr",note:CAPTURE},
+  query:{filters:{area_id:14409,activity:"skitouring",rating_system:"ski_rating",rating_min:"3.1",rating_max:"4.1",height_diff_up_min:1000,height_diff_up_max:1500,limit:3},
+         resolved_location:{label:"Vanoise",id:14409,kind:"zone",match:"exact"}},
+  total:54, offset:0, limit:3,
+  items:[
+    {id:1944775,url:"https://www.camptocamp.org/routes/1944775",title_prefix:"Croix des Verdons / Dent de Burgin",title:"Couloir Ouest",activities:["skitouring"],elevation_max:2650,height_diff_up:1240,ratings:{ski_rating:"4.1",ski_exposition:"E1",labande:"PD"}},
+    {id:1618656,url:"https://www.camptocamp.org/routes/1618656",title_prefix:"Roc de Burel",title:"Couloir S",activities:["skitouring"],elevation_max:3075,height_diff_up:1425,ratings:{ski_rating:"4.1",labande:"S4"}},
+    {id:1525817,url:"https://www.camptocamp.org/routes/1525817",title:"Pointe de Claret et Aiguille de Méan Martin depuis la Femma",activities:["skitouring"],elevation_max:3355,height_diff_up:1500,ratings:{ski_rating:"3.1",ski_exposition:"E1",labande:"S3 / AD-"}}
+  ]
+};
+const ROUTE_DETAILS = {
+  54085:{
+    id:54085,url:"https://www.camptocamp.org/routes/54085",title_prefix:"Mont Pourri",title:"Versant W par le Glacier du Geay",
+    activities:["skitouring"],elevation_max:3779,elevation_min:2370,height_diff_up:1425,height_diff_difficulties:900,
+    orientations:["NW"],durations:["1"],route_types:["return_same_way"],configuration:["glacier"],glacier_gear:"glacier_safety_gear",lift_access:true,
+    ratings:{ski_rating:"4.1",ski_exposition:"E2",labande:"S4 / AD"},
+    areas:[{id:14274,title:"France"},{id:14295,title:"Savoie"},{id:14409,title:"Vanoise"}],
+    texts:{
+      summary:"Le Mont Pourri est le second sommet de la Vanoise et comporte un système glaciaire important. C'est une montagne cristalline (micaschiste grenu) massive offrant de nombreuses voies. La voie du glacier du Geay est la plus classique. À faire plutôt en début de saison, le glacier étant souvent très crevassé.",
+      slope:"40°",
+      route_history:"- Premier parcours de la partie du Col des Roches (routes/54080) au sommet : 4 octobre 1860 - Michel Croz.\n- Premier parcours intégral (à la descente) : 8 août 1878 - Christian Almer père et fils, William Auguste Coolidge."
+    },
+    texts_not_captured:["description","remarks"],
+    gear_note:"Pas de section matériel en français (disponible en de, en, it selon la capture v1.4.0).",
+    waypoints:[
+      {id:37916,url:"https://www.camptocamp.org/waypoints/37916",title:"Mont Pourri",type:"summit",elevation:3779,main:true},
+      {id:104151,url:"https://www.camptocamp.org/waypoints/104151",title:"Refuge du Mont Pourri",type:"hut",elevation:2373},
+      {id:104593,url:"https://www.camptocamp.org/waypoints/104593",title:"Les Arcs",type:"access",elevation:2120},
+      {id:104602,url:"https://www.camptocamp.org/waypoints/104602",title:"Les Lanches",type:"access",elevation:1530}
+    ],
+    outings_total:64,
+    recent_outings:[
+      {id:1900552,url:"https://www.camptocamp.org/outings/1900552",date_start:"2026-04-26",condition_rating:"good",author:"krok",labande:"AD"},
+      {id:1900761,url:"https://www.camptocamp.org/outings/1900761",date_start:"2026-04-26",condition_rating:"excellent",author:"Strap98",labande:"AD"}
+    ]
+  }
+};
+const EXTRA_ROUTES = [{id:54085,url:"https://www.camptocamp.org/routes/54085",title_prefix:"Mont Pourri",title:"Versant W par le Glacier du Geay",activities:["skitouring"],elevation_max:3779,height_diff_up:1425,ratings:{ski_rating:"4.1",ski_exposition:"E2",labande:"S4 / AD"}}];
+
+const ACTIVITIES = [
+  ["mountain_climbing","Alpinisme"],["rock_climbing","Escalade"],["snow_ice_mixed","Neige, glace, mixte"],
+  ["ice_climbing","Cascade de glace"],["hiking","Randonnée"],["skitouring","Ski de randonnée"]];
+const ACT_LABEL = Object.fromEntries(ACTIVITIES);
+/* Filtres réellement disponibles dans le contrat actuel du fork, par activité */
+const FILTERS = {
+  mountain_climbing:{global:true,elev:true,hdiff:true,orient:true,missing:"engagement, risque, équipement"},
+  rock_climbing:{free:true,elev:true,orient:true,missing:"cotation obligatoire, équipement en place, exposition"},
+  snow_ice_mixed:{global:true,elev:true,orient:true,missing:"cotation glace, mixte"},
+  ice_climbing:{elev:true,orient:true,missing:"cotation glace"},
+  hiking:{elev:true,hdiff:true,orient:true,missing:"cotation T1–T5"},
+  skitouring:{elev:true,hdiff:true,orient:true,missing:"Toponeige, exposition ski, Labande"}
+};
+const RATING_LABEL = {ski_rating:"Toponeige",ski_exposition:"Expo. ski",labande:"Labande",global_rating:"Globale",rock_free_rating:"Libre",engagement_rating:"Engagement",equipment_rating:"Équipement"};
+const CONDITION_LABEL = {excellent:"excellentes",good:"bonnes",average:"moyennes",poor:"mauvaises",awful:"très mauvaises"};
+const LABELS = {return_same_way:"aller-retour par le même itinéraire",glacier:"glacier",glacier_safety_gear:"matériel de sécurité sur glacier"};
+const WP_TYPE = {summit:"sommet",hut:"refuge",access:"accès",shelter:"abri"};
+const GLOBAL = ["F","F+","PD-","PD","PD+","AD-","AD","AD+","D-","D","D+","TD-","TD","TD+","ED-","ED","ED+","ABO-","ABO","ABO+"];
+const FREE = ["3a","3b","3c","4a","4b","4c","5a","5a+","5b","5b+","5c","5c+","6a","6a+","6b","6b+","6c","6c+","7a","7a+","7b","7b+","7c","7c+","8a"];
+
+/* ===================== État ===================== */
+const S = {mode:"fullscreen",width:1280,theme:"light",host:"chatgpt",
+  view:"results", routeId:null, activity:"skitouring", location:"Vanoise", orient:new Set(), selected:[], filtersOpen:false};
+
+/* ===================== Utilitaires ===================== */
+function h(tag, attrs, ...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v===false||v==null) continue;
+    if(k.startsWith("on")) el.addEventListener(k.slice(2),v);
+    else if(k==="class") el.className=v;
+    else el.setAttribute(k,v===true?"":v);
+  }
+  for(const kid of kids.flat()){ if(kid==null||kid===false) continue; el.append(kid instanceof Node?kid:document.createTextNode(String(kid))); }
+  return el; // tout texte passe par createTextNode : jamais d'innerHTML pour des données
+}
+const nf = new Intl.NumberFormat("fr-FR");
+function fullTitle(r){ return r.title_prefix ? r.title_prefix+" : "+r.title : r.title; }
+function ageLabel(iso){
+  const d=new Date(iso+"T12:00:00"); const days=Math.round((Date.now()-d)/864e5);
+  if(days<1) return "aujourd'hui"; if(days<31) return "il y a "+days+" j";
+  const m=Math.round(days/30.4); if(m<12) return "il y a "+m+" mois";
+  const y=Math.floor(m/12); return "il y a "+y+" an"+(y>1?"s":"")+(m%12?" et "+(m%12)+" mois":"");
+}
+function fmtDate(iso){ const [y,m,d]=iso.split("-"); return d+"/"+m+"/"+y; }
+function fig(icon,label,val,unit){
+  const missing = val==null;
+  return h("span",{class:"fig"+(missing?" missing":""),title:missing?label+" : non renseigné sur Camptocamp":label},
+    h("span",{class:"ic","aria-hidden":"true"},icon), h("span",{class:"sr"},label+" "),
+    h("span",{class:"v"},missing?"—":(typeof val==="number"?nf.format(val):val)), missing?null:h("span",{class:"u"},unit));
+}
+function ratingChips(r){
+  const ent=Object.entries(r.ratings||{});
+  if(!ent.length) return h("div",{class:"small"},"Aucune cotation renseignée");
+  return h("div",{class:"ratings"}, ent.map(([k,v])=>h("span",{class:"rating"},(RATING_LABEL[k]||k)+" "+v)));
+}
+function acts(r){ return h("div",{class:"acts"}, r.activities.map(a=>h("span",{class:"act"},h("span",{class:"dot",style:"background:var(--act-"+a+")"}),ACT_LABEL[a]||a))); }
+function allKnownRoutes(){ return [...SEARCH_RESULT.items, ...EXTRA_ROUTES]; }
+function routeById(id){ return ROUTE_DETAILS[id] || allKnownRoutes().find(r=>r.id===id); }
+
+/* ===================== Pont hôte simulé (messages MCP Apps) ===================== */
+function emit(method, params){
+  const log=document.getElementById("log");
+  const e=h("div",{class:"entry"},h("span",{class:"m"},method),"\n",JSON.stringify(params,null,2));
+  log.prepend(e);
+}
+const openai = ()=>S.host==="chatgpt";
+function openLink(url){ emit("ui/open-link",{url}); }
+function callTool(name,args){ emit("tools/call",{name,arguments:args}); }
+function updateModelContext(){
+  const routes=S.selected.map(routeById);
+  if(!routes.length){ emit("ui/update-model-context",{content:[]}); return; }
+  const content=routes.map(r=>{
+    const parts=[ACT_LABEL[r.activities[0]]||r.activities[0]];
+    for(const [k,v] of Object.entries(r.ratings||{})) parts.push((RATING_LABEL[k]||k)+" "+v);
+    if(r.elevation_max!=null) parts.push("altitude max "+r.elevation_max+" m");
+    const block={type:"text",text:"Itinéraire Camptocamp sélectionné : ["+fullTitle(r)+"]("+r.url+") — ID "+r.id+", "+parts.join(", ")+". Données descriptives, pas de conditions actuelles."};
+    if(openai()) block._meta={"openai/group":{title:"Itinéraires sélectionnés"}};
+    return block;
+  });
+  emit("ui/update-model-context",{content,structuredContent:{selected_route_ids:S.selected}});
+}
+function sendMessage(text){
+  const p={role:"user",content:[{type:"text",text}]};
+  if(openai()) p._meta={"openai/message":{target:"active",send:false}};
+  emit("ui/message",p);
+}
+function requestFullscreen(){
+  emit("ui/request-display-mode",{mode:"fullscreen"});
+  S.mode="fullscreen"; document.getElementById("h-mode").value="fullscreen"; render();
+}
+
+/* ===================== Vues ===================== */
+function SourceBar(){
+  const p=SEARCH_RESULT.provenance;
+  return h("span",{class:"source"},"Source : camptocamp.org · "+p.note);
+}
+function Top(back){
+  return h("div",{class:"top"},
+    h("div",{class:"brand"}, back?h("button",{class:"linkbtn",onclick:back,"aria-label":"Retour"},"‹ Retour"):null,
+      h("svg",{width:20,height:20,viewBox:"0 0 20 20","aria-hidden":"true"},(()=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M2 17 L8 6 L11 11 L13 8 L18 17 Z");p.setAttribute("fill","none");p.setAttribute("stroke","currentColor");p.setAttribute("stroke-width","1.4");p.setAttribute("stroke-linejoin","round");return p;})()),
+      "CampToCamp Explorer"),
+    SourceBar());
+}
+function SearchBar(){
+  const zone=SEARCH_RESULT.query.resolved_location;
+  return h("div",{class:"search"},
+    h("label",{class:"sr",for:"loc"},"Lieu"),
+    h("input",{id:"loc",type:"text",value:S.location,placeholder:"Lieu, massif, village…",onchange:e=>{S.location=e.target.value; callTool("search_routes",currentArgs());}}),
+    h("div",{class:"chips",role:"group","aria-label":"Activité"}, ACTIVITIES.map(([id,l])=>h("button",{class:"chip","aria-pressed":String(S.activity===id),onclick:()=>{S.activity=id;S.orient.clear();callTool("search_routes",currentArgs());render();}},h("span",{class:"dot",style:"background:var(--act-"+id+")"}),l))),
+    h("div",{class:"zone"},"Zone interprétée : "+zone.label+" (zone "+zone.id+") · correspondance exacte"));
+}
+function currentArgs(){
+  const a={location:S.location,activities:[S.activity],limit:10};
+  if(S.orient.size) a.orientations=[...S.orient];
+  return a;
+}
+function Filters(){
+  const f=FILTERS[S.activity];
+  const box=h("div",{class:"filters"+(S.filtersOpen?"":" collapsed")},
+    h("button",{class:"btn ftoggle","aria-expanded":String(S.filtersOpen),onclick:()=>{S.filtersOpen=!S.filtersOpen;render();}},S.filtersOpen?"Masquer les filtres":"Filtres ("+ACT_LABEL[S.activity]+")"));
+  const sel=(list,label)=>h("select",{"aria-label":label,onchange:()=>callTool("search_routes",currentArgs())},h("option",{value:""},"—"),list.map(v=>h("option",{value:v},v)));
+  if(f.global) box.append(h("div",{},h("h4",{},"Cotation globale"),h("div",{class:"range"},sel(GLOBAL,"Cotation globale min"),"→",sel(GLOBAL,"Cotation globale max"))));
+  if(f.free) box.append(h("div",{},h("h4",{},"Cotation libre"),h("div",{class:"range"},sel(FREE,"Cotation libre min"),"→",sel(FREE,"Cotation libre max"))));
+  const num=label=>h("input",{type:"number",min:0,step:100,"aria-label":label,placeholder:"m",onchange:()=>callTool("search_routes",currentArgs())});
+  if(f.elev) box.append(h("div",{},h("h4",{},"Altitude (m)"),h("div",{class:"range"},num("Altitude min"),"→",num("Altitude max"))));
+  if(f.hdiff) box.append(h("div",{},h("h4",{},"Dénivelé + (m)"),h("div",{class:"range"},num("Dénivelé min"),"→",num("Dénivelé max"))));
+  if(f.orient){
+    const layout=["NW","N","NE","W",null,"E","SW","S","SE"];
+    box.append(h("div",{},h("h4",{},"Orientation"),h("div",{class:"compass",role:"group","aria-label":"Orientations"},
+      layout.map(o=>o?h("button",{"aria-pressed":String(S.orient.has(o)),onclick:()=>{S.orient.has(o)?S.orient.delete(o):S.orient.add(o);callTool("search_routes",currentArgs());render();}},o):h("span",{})))));
+  }
+  box.append(h("div",{class:"unavailable"},"Non filtrable avec le contrat actuel : "+f.missing+"."));
+  return box;
+}
+function Card(r,{compact}={}){
+  const sel=S.selected.includes(r.id);
+  const toggle=()=>{ if(sel) S.selected=S.selected.filter(x=>x!==r.id); else { if(S.selected.length>=4) return; S.selected=[...S.selected,r.id]; } updateModelContext(); render(); };
+  return h("article",{class:"card"+(sel?" sel":"")},
+    h("div",{class:"cardtop"},
+      compact?null:h("input",{type:"checkbox",checked:sel,"aria-label":"Sélectionner "+fullTitle(r),onchange:toggle,disabled:!sel&&S.selected.length>=4}),
+      h("div",{},r.title_prefix?h("div",{class:"prefix"},r.title_prefix):null,h("div",{class:"title"},r.title))),
+    acts(r),
+    h("div",{class:"figs"},fig("▲","Altitude max",r.elevation_max,"m"),fig("↗","Dénivelé +",r.height_diff_up,"m"),compact?null:fig("Orient.","Orientation",r.orientations?r.orientations.join(", "):null,"")),
+    ratingChips(r),
+    h("div",{class:"cardactions"},
+      compact?null:h("button",{class:"btn",onclick:()=>openRoute(r.id)},"Voir la fiche"),
+      h("button",{class:"linkbtn",onclick:()=>openLink(r.url)},"Camptocamp ↗")));
+}
+function openRoute(id){
+  S.view="route"; S.routeId=id;
+  callTool("get_route",{id});
+  if(S.mode==="inline") requestFullscreen(); else render();
+}
+function SelectionBar(){
+  if(!S.selected.length) return null;
+  const routes=S.selected.map(routeById);
+  return h("div",{class:"selbar"},
+    h("div",{class:"names"},S.selected.length+" sélectionné"+(S.selected.length>1?"s":"")+" : "+routes.map(r=>r.title).join(" · ")),
+    h("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},
+      h("button",{class:"btn",onclick:updateModelContext,title:"Remplace le contexte transmis à l'assistant"},"Ajouter au contexte"),
+      h("button",{class:"btn",disabled:S.selected.length<2,onclick:()=>{S.view="compare";render();}},"Comparer"),
+      h("button",{class:"btn primary",onclick:()=>sendMessage(prepText(routes))},"Préparer…")));
+}
+function prepText(routes){
+  return "Aide-moi à préparer une sortie sur "+routes.map(r=>"["+fullTitle(r)+"]("+r.url+")").join(", ")+". Date prévue : à préciser. Niveau et matériel du groupe : à préciser.";
+}
+function ResultsView(){
+  const R=SEARCH_RESULT;
+  const app=document.getElementById("app");
+  app.append(Top(), SearchBar());
+  const body=h("div",{class:"body"}, Filters(),
+    h("section",{class:"results","aria-label":"Résultats"},
+      h("div",{class:"reshead"},h("span",{},nf.format(R.total)+" itinéraires · affichés "+(R.offset+1)+"–"+(R.offset+R.items.length)),h("span",{},"Ordre : celui de Camptocamp")),
+      h("div",{class:"verify"},h("b",{},"Descriptifs Camptocamp — pas les conditions du jour."),"Météo, bulletin avalanche, accès et refuges sont à vérifier ailleurs avant toute sortie."),
+      h("div",{class:"grid"},R.items.map(r=>Card(r))),
+      h("div",{class:"notice"},"Prototype : seules 3 lignes ont été capturées. En production, « Page suivante » enverrait ",h("code",{},"search_routes {offset: 10}"),"."),
+      h("div",{class:"notice"},"Exemple de fiche complète capturée : ",h("button",{class:"linkbtn",onclick:()=>openRoute(54085)},"Mont Pourri : Versant W par le Glacier du Geay (54085)"))));
+  app.append(body);
+  const sb=SelectionBar(); if(sb) app.append(sb);
+}
+function RouteView(){
+  const id=S.routeId; const d=ROUTE_DETAILS[id]; const s=routeById(id);
+  const app=document.getElementById("app");
+  app.append(Top(()=>{S.view="results";render();}));
+  const r=d||s; const sel=S.selected.includes(id);
+  const wrap=h("div",{class:"detail"},
+    h("div",{},r.title_prefix?h("div",{class:"small"},r.title_prefix.toUpperCase()):null,h("h2",{},r.title),acts(r)),
+    h("div",{class:"figs"},fig("▲","Altitude max",r.elevation_max,"m"),fig("▼","Altitude min",r.elevation_min,"m"),fig("↗","Dénivelé +",r.height_diff_up,"m"),fig("⇡","Dénivelé des difficultés",r.height_diff_difficulties,"m"),fig("Orient.","Orientation",r.orientations?r.orientations.join(", "):null,"")),
+    ratingChips(r),
+    h("div",{class:"verify"},h("b",{},"Conditions actuelles : non fournies par cet outil."),"À vérifier avant de partir : météo locale, bulletin d'estimation du risque d'avalanche, état du glacier et des accès, ouverture du refuge."));
+  if(!d){
+    wrap.append(h("div",{class:"notice"},"Détail non capturé pour ce prototype. En production, la vue afficherait le résultat de ",h("code",{},"get_route {id: "+id+"}"),". Aucune valeur n'est complétée ici."));
+  } else {
+    const kv=h("dl",{class:"kv"});
+    const add=(k,v)=>kv.append(h("dt",{},k),h("dd",{},v==null?h("em",{class:"small"},"Non renseigné sur Camptocamp"):v));
+    add("Durée (jours)",d.durations?d.durations.join(", "):null);
+    add("Type d'itinéraire",d.route_types?d.route_types.map(t=>LABELS[t]||t).join(", "):null);
+    add("Configuration",d.configuration?d.configuration.map(t=>LABELS[t]||t).join(", "):null);
+    add("Matériel glacier",d.glacier_gear?(LABELS[d.glacier_gear]||d.glacier_gear):null);
+    add("Remontées mécaniques",d.lift_access===true?"oui":d.lift_access===false?"non":null);
+    add("Zones",d.areas.map(a=>a.title).join(" · "));
+    wrap.append(h("section",{class:"section"},h("h3",{},"Caractéristiques"),kv));
+    const hist=h("section",{class:"section hist"},h("h3",{},"Descriptif (historique)"),h("div",{class:"lbl"},"Texte rédigé par la communauté Camptocamp — ne décrit pas l'état actuel."));
+    hist.append(h("p",{class:"quote"},d.texts.summary));
+    hist.append(h("p",{class:"small"},"Pente : "+d.texts.slope));
+    hist.append(h("details",{},h("summary",{},"Historique de l'itinéraire"),h("p",{class:"quote"},d.texts.route_history)));
+    hist.append(h("p",{class:"small"},"Description et remarques : non incluses dans la capture de démonstration (lire la fiche Camptocamp)."));
+    hist.append(h("p",{class:"small"},"Matériel : "+d.gear_note));
+    wrap.append(hist);
+    wrap.append(h("section",{class:"section"},h("h3",{},"Points de passage associés"),
+      h("ul",{style:"margin:0;padding-left:18px"},d.waypoints.map(w=>h("li",{},h("button",{class:"linkbtn",onclick:()=>openLink(w.url)},w.title)," — "+(WP_TYPE[w.type]||w.type)+(w.elevation!=null?", "+nf.format(w.elevation)+" m":"")+(w.main?" · principal":""))))));
+    const out=h("section",{class:"section"},h("h3",{},"Témoignages datés ("+d.recent_outings.length+" sur "+d.outings_total+")"),
+      h("div",{class:"small"},"Sorties publiées par des membres : elles décrivent le jour de la sortie, pas aujourd'hui."));
+    for(const o of d.recent_outings){
+      out.append(h("div",{class:"dated"},
+        h("div",{},h("b",{},fmtDate(o.date_start))," ",h("span",{class:"age"},ageLabel(o.date_start))),
+        h("div",{},"Conditions notées « "+(CONDITION_LABEL[o.condition_rating]||o.condition_rating)+" » par "+o.author+" · Labande déclarée "+o.labande),
+        h("button",{class:"linkbtn",onclick:()=>openLink(o.url),style:"align-self:flex-start"},"Lire la sortie ↗")));
+    }
+    wrap.append(out);
+  }
+  wrap.append(h("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},
+    h("button",{class:"btn",onclick:()=>{ if(!sel && S.selected.length<4){S.selected=[...S.selected,id];} updateModelContext(); render(); }},sel?"✓ Dans le contexte":"Ajouter au contexte"),
+    h("button",{class:"btn primary",onclick:()=>sendMessage(prepText([r]))},"Préparer la sortie"),
+    h("button",{class:"btn",onclick:()=>openLink(r.url)},"Ouvrir sur Camptocamp ↗")));
+  app.append(wrap);
+  const sb=SelectionBar(); if(sb) app.append(sb);
+}
+function CompareView(){
+  const app=document.getElementById("app");
+  app.append(Top(()=>{S.view="results";render();}));
+  const routes=S.selected.map(routeById);
+  const rows=[
+    ["Activité",r=>r.activities.map(a=>ACT_LABEL[a]).join(", ")],
+    ["Altitude max",r=>r.elevation_max!=null?nf.format(r.elevation_max)+" m":null],
+    ["Altitude min",r=>r.elevation_min!=null?nf.format(r.elevation_min)+" m":null],
+    ["Dénivelé +",r=>r.height_diff_up!=null?nf.format(r.height_diff_up)+" m":null],
+    ["Toponeige",r=>r.ratings.ski_rating||null],
+    ["Exposition ski",r=>r.ratings.ski_exposition||null],
+    ["Labande",r=>r.ratings.labande||null],
+    ["Orientation",r=>r.orientations?r.orientations.join(", "):null],
+    ["Durée (jours)",r=>r.durations?r.durations.join(", "):null]];
+  const table=h("table",{class:"cmp"},
+    h("thead",{},h("tr",{},h("th",{scope:"col"},"Critère"),routes.map(r=>h("th",{scope:"col"},h("button",{class:"linkbtn",onclick:()=>openLink(r.url)},fullTitle(r)))))),
+    h("tbody",{},rows.map(([label,fn])=>h("tr",{},h("th",{scope:"row"},label),routes.map(r=>{const v=fn(r);return h("td",{class:v==null?"miss":""},v==null?"—":v);})))));
+  app.append(h("div",{class:"detail",style:"max-width:none"},
+    h("h2",{},"Comparaison ("+routes.length+")"),
+    h("div",{class:"cmpwrap"},table),
+    h("div",{class:"small"},"— = non renseigné sur Camptocamp (ou détail non chargé). Aucune valeur n'est déduite d'un autre itinéraire."),
+    h("div",{class:"verify"},h("b",{},"Comparaison de descriptifs, pas de conditions."),"Le choix dépend aussi du niveau du groupe, de la date et des conditions du moment."),
+    h("div",{},h("button",{class:"btn primary",onclick:()=>sendMessage("Compare ces itinéraires Camptocamp selon mes critères (à préciser) : "+routes.map(r=>"["+fullTitle(r)+"]("+r.url+")").join(", ")+". Distingue les données Camptocamp, les inconnues et les vérifications à faire.")},"Demander une analyse à l'assistant"))));
+}
+function InlineView(){
+  const R=SEARCH_RESULT; const app=document.getElementById("app");
+  app.append(h("div",{class:"inl"},
+    h("div",{class:"head"},h("div",{},h("b",{},"Ski de randonnée · Vanoise"),h("div",{class:"small"},nf.format(R.total)+" itinéraires · Toponeige 3.1→4.1 · D+ 1 000→1 500 m")),
+      h("button",{class:"btn",onclick:requestFullscreen},"Ouvrir l'Explorer ⤢")),
+    h("div",{class:"carousel"},R.items.map(r=>Card(r,{compact:true}))),
+    h("div",{class:"small"},"Descriptifs Camptocamp — pas les conditions du jour. Source : camptocamp.org · "+R.provenance.note)));
+}
+
+/* ===================== Rendu ===================== */
+function render(){
+  const frame=document.getElementById("frame"); const app=document.getElementById("app");
+  frame.className="frame "+(S.mode==="inline"?"inline":"")+(S.theme==="dark"?" dark":"")+(S.width<600?" narrow":"");
+  frame.style.maxWidth=S.width+"px";
+  app.replaceChildren();
+  if(S.mode==="inline") return InlineView();
+  if(S.view==="route") return RouteView();
+  if(S.view==="compare" && S.selected.length>=2) return CompareView();
+  S.view="results"; ResultsView();
+}
+for(const [id,key,num] of [["h-mode","mode"],["h-width","width",1],["h-theme","theme"],["h-host","host"]]){
+  document.getElementById(id).addEventListener("change",e=>{S[key]=num?Number(e.target.value):e.target.value; render();});
+}
+emit("ui/initialize",{appCapabilities:{availableDisplayModes:["inline","fullscreen"]},clientInfo:{name:"camptocamp-explorer-prototype",version:"0.0.0"}});
+render();
+</script>
+</body>
+</html>
